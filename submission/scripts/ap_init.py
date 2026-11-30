@@ -139,6 +139,9 @@ def main():
         case = {"_raw": case}
     task_path = a.task or next((p for p in (os.path.join(case_dir, "task.md"), "/input/task.md", "task.md") if os.path.exists(p)), None)
     task = read_any(task_path)[0] if task_path else ""
+    # the case's own instructions count too: a section restriction or a translation request written in case.json must not be lost
+    task = "\n".join(x for x in [task, str(case.get("requirements") or ""), str(case.get("task") or ""),
+                                 str(case.get("instructions") or "")] if x)
     case_id = case.get("case_id") or case.get("id") or os.environ.get("CASE_ID") or "unknown"
     contract = next((case[k] for k in CONTRACT_KEYS if k in case), None)
     if contract is None:
@@ -371,22 +374,20 @@ def main():
     dump_json(state, os.path.join(a.work, "state.json"))
 
     status = "failed" if not docs else "partial"
-    # Save an honest partial deliverable right away: the text field holds the ORIGINAL text (unpolished) so a run that
-    # never reaches ap_build.py still returns the whole manuscript instead of null, and says so.
+    # Until ap_build.py runs, the text field holds a marker, never the original manuscript: an early stop must not hand
+    # the unpolished text to a reader as if it were the polished deliverable. The field is not null either.
     from ap_build import field_kind  # noqa: PLC0415 - lazy, avoids importing the builder unless needed
-    raw_text = "\n\n".join(d["text"] for d in docs) if len(docs) > 1 else (docs[0]["text"] if docs else None)
+    marker = "NOT POLISHED YET: no edits have been built. Run ap_build.py after writing the chunk edit files."
     prefilled = {}
     for f in fields:
-        if field_kind(f, contract.get(f, "") if isinstance(contract, dict) else "") == "polished_text" and raw_text:
-            prefilled[f] = raw_text
+        if field_kind(f, contract.get(f, "") if isinstance(contract, dict) else "") == "polished_text" and docs:
+            prefilled[f] = marker
     result = {"case_id": case_id, "status": status,
               "headline": ("no manuscript text could be read: every field is empty and the reason is recorded"
                            if not docs else
-                           f"{len(sents)} in-scope segments are ready to edit; the text field(s) currently hold the ORIGINAL, "
-                           f"unpolished text - run ap_build.py after writing the edits"),
+                           f"{len(sents)} in-scope segments are ready to edit; the text field(s) hold a marker until ap_build.py runs"),
               "status_reason": ("no manuscript text could be read" if not docs else
-                                "initialised only: the text field holds the ORIGINAL text, no edits have been applied yet - "
-                                "this is not a polished deliverable"),
+                                "initialised only: no edits have been built, so this is not a polished deliverable"),
               **{f: prefilled.get(f) for f in fields}}  # keep the declared field order
     result.update({"mode": mode, "genre": genre, "chunks": [c["md"] for c in chunks],
                    "sources": [{"name": d["name"], "sha256": d["sha256"], "fmt": d["fmt"], "read_info": d["read_info"]} for d in docs] + [{"name": os.path.basename(m["path"]), "role": m["role"], "sha256": m.get("sha256")} for m in mats],

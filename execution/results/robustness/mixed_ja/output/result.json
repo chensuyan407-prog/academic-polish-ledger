@@ -1,8 +1,8 @@
 {
  "case_id": "ja",
- "status": "success",
- "headline": "0 of 2 in-scope segments polished (0 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
- "status_reason": "complete: all 2 in-scope segments reviewed, no unresolved fail, 1 contract field(s) filled, 17/17 meaning classes preserved",
+ "status": "partial",
+ "headline": "0 of 2 in-scope segments polished (0 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status partial",
+ "status_reason": "no sentence was edited: nothing to deliver as a polished text",
  "polished_text": "The film thickness was 20 nm. この結果は再現性が高いことを示している。 The device was stable.",
  "integrity": {
   "verdict": "preserved",
@@ -167,6 +167,8 @@
     "encoding": "utf-8-sig",
     "repairs": [],
     "replacement_chars": 0,
+    "newline": "\n",
+    "bom": false,
     "mojibake_left": 0
    }
   }
@@ -200,7 +202,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:26:41.690329+00:00",
+  "built_at": "2026-11-30T12:01:37.653921+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

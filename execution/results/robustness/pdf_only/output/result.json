@@ -1,8 +1,8 @@
 {
  "case_id": "pdf",
- "status": "success",
- "headline": "0 of 1 in-scope segments polished (0 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
- "status_reason": "complete: all 1 in-scope segments reviewed, no unresolved fail, 1 contract field(s) filled, 17/17 meaning classes preserved",
+ "status": "partial",
+ "headline": "0 of 1 in-scope segments polished (0 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status partial",
+ "status_reason": "no sentence was edited: nothing to deliver as a polished text",
  "polished_text": "The samples was heated to 500 K for 2 h.",
  "integrity": {
   "verdict": "preserved",
@@ -163,7 +163,7 @@
   {
    "name": "draft.pdf",
    "role": "manuscript",
-   "sha256": "9e4f7161dc0005ad7fbaa98548fc89a2c2bf73ae89a11d1ff9526219ac9da8b5",
+   "sha256": "5a86f61887235dbad87e32c32e99c49fb1c0401733f7d63ae27bee8ccdbca738",
    "fmt": "pdf",
    "read_info": {
     "pages": 1,
@@ -203,7 +203,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:26:42.411123+00:00",
+  "built_at": "2026-11-30T12:01:38.406520+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

@@ -480,6 +480,8 @@
     "encoding": "utf-8-sig",
     "repairs": [],
     "replacement_chars": 0,
+    "newline": "\n",
+    "bom": false,
     "mojibake_left": 0
    }
   },
@@ -522,7 +524,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:26:28.019967+00:00",
+  "built_at": "2026-11-30T12:01:22.484791+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

@@ -1,6 +1,6 @@
 # Review - bad
 
-- status: **partial** — 2/2 segments not reviewed
+- status: **partial** — 2/2 segments not reviewed; no sentence was edited: nothing to deliver as a polished text
 - mode: polish; genre: journal
 - segments in scope: 2; edited: 0; not reviewed: 2
 - change types: {}

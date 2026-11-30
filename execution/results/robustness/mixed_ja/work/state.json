@@ -24,6 +24,8 @@
     "encoding": "utf-8-sig",
     "repairs": [],
     "replacement_chars": 0,
+    "newline": "\n",
+    "bom": false,
     "mojibake_left": 0
    },
    "lang": "ja",
@@ -80,5 +82,5 @@
  "termbase_path": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\mixed_ja\\work\\termbase.json",
  "out": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\mixed_ja\\output",
  "work": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\mixed_ja\\work",
- "init_at": "2026-11-30T11:26:41.512299+00:00"
+ "init_at": "2026-11-30T12:01:37.468181+00:00"
 }

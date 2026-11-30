@@ -14,7 +14,8 @@ per meaning class and a `boundary` block with the diff, the unreviewed spans and
 | `submission/` | **the Skill** (`SKILL.md`, `scripts/`, `rules/`, `templates/`, `examples/`, `README.md` = field dictionary, method, results, limits) |
 | `skills/SKILL.md` | copy of the Skill entry file |
 | `src/reproduce.py` | reruns the whole self-evaluation (≈ 20 s, CPU, standard library) |
-| `tests/` | 6 author-written cases (`cases/*/input`), gold edits (`eval/gold`), planted defects (`eval/mutations_dev.json`, `eval/mutations_holdout.json`), planted language errors, `run_eval.py`, `FREEZE_holdout.sha256`, `make_zip.py` |
+| `tests/` | 6 author-written cases (`cases/*/input`), gold edits (`eval/gold`), planted defects (`eval/mutations_dev.json`, `eval/mutations_holdout.json`), planted language errors, `run_eval.py`, `semantic_probes.py`, `FREEZE_holdout.sha256`, `make_zip.py` |
+| `tests/adversarial/` | 3 independent suites (162 checks) that build their own documents: fidelity, determinism, contract-field fuzz, accept matrix, false-positive hunt, meaning-change matrix, scale, CLI/path robustness, encodings, edit edge cases, termbase formats, detection, translation, status semantics — `python tests/adversarial/run_all.py` |
 | `execution/` | `run.log`, `results/metrics.json`, `results/metrics_holdout_at_freeze.json`, `results/eval_rows*.json`, `results/commands.json`, per-case outputs (`results/cases/*/output`: polished text, change log, diff.html preview, fact map, check report, result.json), robustness runs, fresh-directory run |
 | `arm_manifest.json`, `characterization.json`, `trace/trace.jsonl` | ARM bundle metadata |
 
@@ -38,6 +39,32 @@ A record-coverage-only check catches 3/42 and 1/18. 8 of 37 clean gold edits nee
 (`tests/semantic_probes.py`): 33/33 - 24 meaning-changing edits must fail, 7 benign copy-edits must not, 2 non-waivable
 codes must survive an `accept` reason. The held-out set is no longer clean after the fix; both numbers are kept.
 Details and limits: `submission/README.md`.
+
+## What changed in 0.2.2 - found by the adversarial suites, all re-verified
+
+`tests/adversarial/` (162 checks over three suites, `python tests/adversarial/run_all.py`) builds its own documents - no
+author case, no gold edit - and hunts for defects the self-evaluation cannot see. It found five, now fixed:
+
+- **The polished file lost the input's formatting.** A CRLF manuscript came back as LF, and a UTF-8 BOM was dropped, so
+  `diff` against the author's file showed every line changed. The polished file is now written with the input's own line
+  endings and BOM (the `.md` reading copy stays LF/UTF-8).
+- **A contract field named `case_id` overwrote the case id** (the one field the platform needs to identify the answer);
+  same for `status`, `headline`, `status_reason`. Those names are now reserved, and the field's own value is kept under
+  `contract_field_values` with a note in `uncertainty`.
+- **False failure on Chinese distributive emphasis.** `大部分样品开裂` -> `大部分样品均开裂` was a FAIL (universal
+  quantifier added), although the sentence still says "most". It is now a warning; a real `most` -> `all` still fails.
+- **Contrast check was too loose and too narrow.** It fired on any two known opposite words traded (`low` -> `small`),
+  and it had no metal or element coverage. It now fires only on a real pair swap, and the identifier check also reads
+  element symbols (`Au` -> `Ag`, `Ni` -> `Co`) and lower-case protein/sample codes (`p53`).
+- **A hyphen-only termbase variant was silently dropped**, so `density-functional theory` against a termbase that prefers
+  `density functional theory` was never reported. It is now a D04 hyphen/space-drift warning for the exact spelling.
+
+Also: a build with no edited sentence is a `partial`, never a `success` (it would hand back the original text unchanged).
+
+Verification after the fixes: `src/reproduce.py` and `tests/run_eval.py --set all` keep the numbers above (dev 42/42,
+held-out 17/18, benign 4/4, 0 clean gold edits failing, robustness 13/13, six cases `success`), the meaning probes are
+35/35, and the adversarial suites are 162/162. Measured lexical limits that remain are listed in
+`submission/README.md` -> Limits.
 
 ## What changed in 0.2.1 (all re-verified by `src/reproduce.py`; the numbers above are unchanged)
 

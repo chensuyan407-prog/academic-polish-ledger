@@ -52,6 +52,8 @@ KIND_PATTERNS = [
     ("status", r"^status$|状态"),
     ("polished_text", r"polish|revised|润色|text|manuscript|稿|translat|译文|abstract|output|全文|正文|目标产物|result|final|article|section|paragraph|段落|draft|英文|中文|content|文本"),
 ]
+# kinds whose content is produced by the checks: a literal "value" may not stand in for them
+CHECKED_KINDS = {"polished_text", "change_log", "fact_map", "check_report", "bilingual", "termbase", "status", "summary", "boundary"}
 FALLBACK_NOTE = ("contract field '{f}' has no name the scripts recognise, so instead of null it holds a recap plus the "
                  "deliverable. Map it explicitly with \"fields\": {{\"{f}\": {{\"kind\": \"polished_text|change_log|"
                  "termbase|bilingual|fact_map|check_report|needs_confirmation|uncertainty|sources|summary|status\"}}}} "
@@ -88,6 +90,23 @@ def _chunk_files(work):
     return out
 
 
+def _edit_problem(e):
+    """Why an edit cannot be used, or None. A malformed edit is dropped with a note; it must never stop the build."""
+    if not isinstance(e, dict):
+        return "not an object"
+    sid = e.get("sid")
+    if not (isinstance(sid, str) or (isinstance(sid, list) and sid and all(isinstance(x, str) for x in sid))):
+        return "sid must be a string or a non-empty list of strings"
+    if not isinstance(e.get("revised"), str):
+        return "revised must be text"
+    ch = e.get("changes") or []
+    if not isinstance(ch, list) or not all(isinstance(c, dict) and all(c.get(k) is None or isinstance(c.get(k), str) for k in ("from", "to", "type", "reason")) for c in ch):
+        return "changes must be a list of objects with text fields"
+    if e.get("accept") is not None and not (isinstance(e["accept"], dict) and all(isinstance(v, str) for v in e["accept"].values())):
+        return "accept must be an object of code: reason text"
+    return None
+
+
 def load_edits(work, chunks=None):
     chunk_sids = {c["chunk"]: c["sids"] for c in (chunks or [])}
     files = sorted(glob.glob(os.path.join(work, "edits", "*.json")))
@@ -103,10 +122,25 @@ def load_edits(work, chunks=None):
             continue
         if isinstance(d, list):
             d = {"edits": d, "status": "done"}
+        if not isinstance(d, dict):
+            bundle["errors"].append(f"{os.path.basename(p)}: not a JSON object - file ignored")
+            continue
         bundle["files"].append(os.path.basename(p))
+        if not isinstance(d.get("edits") or [], list):
+            bundle["errors"].append(f"{os.path.basename(p)}: \"edits\" must be a list - file's edits ignored")
+            d["edits"] = []
+        good = []
+        for e in d.get("edits") or []:
+            why = _edit_problem(e)
+            if why:
+                bundle["errors"].append(f"{os.path.basename(p)}: an edit was ignored: {why}")
+            else:
+                good.append(e)
+        d["edits"] = good
         for e in d.get("edits", []) or []:
             e = dict(e)
             e["_file"] = os.path.basename(p)
+            e["changes"] = [{**c, "from": c.get("from") or "", "to": c.get("to") or ""} for c in (e.get("changes") or [])]
             bundle["edits"].append(e)
         bundle["terms"] += d.get("terms", []) or []
         bundle["needs_confirmation"] += d.get("needs_confirmation", []) or []
@@ -119,8 +153,9 @@ def load_edits(work, chunks=None):
         # Only an explicit "done" declares a chunk reviewed. A file with no status key (or still "todo") does not: an
         # unread chunk must not turn into a passing review just because its edit file lacks the key.
         if st_d in ("done", "reviewed", "complete", "completed"):
-            bundle["reviewed"].update(d.get("sids") or chunk_sids.get(d.get("chunk"), []))
-        bundle["reviewed"].update(d.get("reviewed") or [])
+            # a done chunk covers exactly the sentences ap_init assigned to it; a sid list written in the file is not trusted
+            bundle["reviewed"].update(chunk_sids.get(d.get("chunk")) or [])
+        # no free-form "reviewed" list: it would mark sentences reviewed without any decision on them
         for e in d.get("edits", []) or []:
             sid = e.get("sid")
             bundle["reviewed"].update(sid if isinstance(sid, list) else [sid])
@@ -193,15 +228,23 @@ def main():
         return 2
     os.makedirs(a.out, exist_ok=True)
     E = load_edits(a.work, st.get("chunks"))
-    if a.reviewed_all:
+    # --reviewed-all only means something when the editor actually edited sentences; with no edit it would mark an
+    # unread manuscript as reviewed and pass it.
+    reviewed_all = a.reviewed_all and bool(E["edits"])
+    if reviewed_all:
         E["reviewed"].update(s["sid"] for s in st["segments"] if s.get("in_scope", True))
-    mode = E["mode"] or st["mode"]
+    # the mode is the one ap_init detected (or the author passed); an edit file may not switch a translation into a polish
+    mode = st["mode"]
+    mode_note = []
+    if E["mode"] and E["mode"] != st["mode"]:
+        mode_note.append(f"an edit file asked for mode {E['mode']!r}; ignored. The mode is {st['mode']!r}: "
+                         "re-run ap_init.py with --mode to change it")
     translate = mode.startswith("translate")
     genre = st["genre"]
     segs = st["segments"]
     by_sid = {s["sid"]: s for s in segs}
     order = {s["sid"]: i for i, s in enumerate(segs)}
-    problems = list(st.get("problems", [])) + E["errors"]
+    problems = list(st.get("problems", [])) + E["errors"] + mode_note
 
     # ---- units: one edit -> one or more consecutive sids
     units, seen = [], {}
@@ -227,7 +270,10 @@ def main():
             problems.append(f"edit {sids} has no 'revised' text - ignored")
             continue
         orig = " ".join(by_sid[s]["text"] for s in sids) if not re.search(f"[{CJK}]", by_sid[sids[0]]["text"]) else "".join(by_sid[s]["text"] for s in sids)
-        units.append({"sids": sids, "orig": orig, "rev": str(rev).strip(), "changes": e.get("changes") or [], "accept": e.get("accept") or {},
+        rev = str(rev).strip()
+        if not orig.lstrip().startswith("#") and rev.startswith("#"):
+            rev = re.sub(r"^#+\s*", "", rev)  # the heading marker is kept from the original; a revised heading is text only
+        units.append({"sids": sids, "orig": orig, "rev": rev, "changes": e.get("changes") or [], "accept": e.get("accept") or {},
                       "confirm": e.get("confirm"), "file": e["_file"]})
     unit_of = {s: u for u in units for s in u["sids"]}
 
@@ -239,7 +285,12 @@ def main():
     for u in units:
         lang = by_sid[u["sids"][0]]["lang"]
         tgt_lang = "en" if mode == "translate_zh_en" else "zh" if mode == "translate_en_zh" else lang
-        fd = check_pair(u["orig"], u["rev"], mode, u["changes"], u["accept"], genre, tgt_lang, mask)
+        if not all(by_sid[s]["in_scope"] for s in u["sids"]):
+            # an edit outside the requested sections is refused: the original stays and the build fails until it is removed
+            u["rev"] = u["orig"]
+            fd = [{"code": "S03", "severity": FAIL, "detail": "edit targets a sentence outside the requested sections; it was not applied"}]
+        else:
+            fd = check_pair(u["orig"], u["rev"], mode, u["changes"], u["accept"], genre, tgt_lang, mask)
         u["findings"] = fd
         u["verdict"] = verdict(fd)
         report_units.append(u)
@@ -309,11 +360,23 @@ def main():
                                 "abbr": t.get("abbr", ""), "note": t.get("note", ""), "source": "agent"})
     conflicts = termbase_conflicts(terms + agent_terms)
     conflict_terms = {c["term"] for c in conflicts} | {x for c in conflicts for x in c["entries"]}
-    enforce = [t for t in terms + agent_terms if t["preferred"] not in conflict_terms and not any(v in conflict_terms for v in t["variants"])]
+    # the author's termbase conflicts are reported and not enforced; the editor's own terms are always enforced, and a
+    # conflict that involves them is a failure (otherwise declaring two clashing terms would switch the check off)
+    enforce = [t for t in terms if t["preferred"] not in conflict_terms and not any(v in conflict_terms for v in t["variants"])] + agent_terms
+    agent_names = {t["preferred"] for t in agent_terms} | {v for t in agent_terms for v in t["variants"]}
     full_rev = "\n\n".join(p["text"] for p in polished_docs)
     seg_view = [{"sid": s["sid"], "text": s["text"], "revised": revised_by_sid[s["sid"]]} for s in segs]
     pairs = [(s["sid"], s["text"], revised_by_sid[s["sid"]]) for s in segs]
     dfind = doc_checks(full_rev, enforce, mode, pairs, seg_view)
+    clash = sorted(x for x in agent_names & conflict_terms)
+    if clash:
+        dfind.append({"code": "D06", "severity": FAIL, "detail": f"terms you declared conflict with each other or with the termbase: {clash}; "
+                                                                 "declare one preferred form per concept"})
+    # minimal edit: a run that rewrites most of its edited sentences wholesale is a rewrite, not a polish
+    heavy = [u for u in report_units if u["orig"].strip() and u["rev"].strip() and (1 - hunks(u["orig"], u["rev"])[1]) > 0.55]
+    if not translate and len(heavy) >= 2 and len(heavy) * 2 >= len(report_units):  # translation rewrites by nature
+        dfind.append({"code": "D07", "severity": FAIL, "detail": f"{len(heavy)} of {len(report_units)} edited sentences had more than 55% of their "
+                                                                 "tokens rewritten: keep the author's wording and change the smallest span"})
     for f in dfind:
         r = E["accept_doc"].get(f["code"])
         if r and f["severity"] in (FAIL, WARN):
@@ -376,14 +439,17 @@ def main():
         d = p["doc"]
         stem = "polished" if len(polished_docs) == 1 else f"polished_{d['doc_id']}"
         ext = {"md": ".md", "tex": ".tex", "txt": ".txt", "docx": ".docx", "pdf": ".md", "json": ".txt"}[d["fmt"]]
+        # write a polished manuscript back with the input's line endings and BOM, so a diff shows only real edits
+        ri = d.get("read_info") or {}
+        nl, bom = (ri.get("newline") or "\n"), bool(ri.get("bom"))
         if d["fmt"] == "docx":
             write_docx(os.path.join(a.out, stem + ".docx"), [x for x in p["text"].split("\n\n")])
             write_text(os.path.join(a.out, stem + ".md"), p["text"])
             artifacts[d["doc_id"]] = [stem + ".docx", stem + ".md"]
         else:
-            write_text(os.path.join(a.out, stem + ext), p["text"])
+            write_text(os.path.join(a.out, stem + ext), p["text"], newline=nl, bom=bom)
             artifacts[d["doc_id"]] = [stem + ext]
-            if ext != ".md":
+            if ext != ".md":  # the Markdown copy is for reading and stays LF/UTF-8
                 write_text(os.path.join(a.out, stem + ".md"), p["text"])
                 artifacts[d["doc_id"]].append(stem + ".md")
     diff_md, diff_html = ["# Sentence diff (original → revised)", ""], []
@@ -487,7 +553,9 @@ def main():
     if not_reviewed and report_units and all(str(x.get("status") or "").strip().lower() != "done" for x in _chunk_files(a.work)):
         uncertainty.append("every chunk file has edits but none is marked \"status\": \"done\", so the sentences you did not "
                            "change count as unreviewed: set the status, or rerun this build with --reviewed-all if you read them")
-    if a.reviewed_all:
+    if a.reviewed_all and not reviewed_all:
+        uncertainty.append("--reviewed-all ignored: no sentence was edited, so nothing shows the chunks were read")
+    if reviewed_all:
         uncertainty.append("the editor declared the review complete at the final build (--reviewed-all): every chunk file was read, "
                            "so the segments without an explicit per-sentence decision were kept on purpose")
     if out_of_scope:
@@ -503,8 +571,9 @@ def main():
             reasons.append(f"{len(fails)} unresolved fail flags")
         if not_reviewed:
             reasons.append(f"{len(not_reviewed)}/{n_scope} segments not reviewed")
-        if not report_units and not E["reviewed"]:
-            reasons.append("no edits submitted")
+        if not report_units:
+            # a build with no edited sentence delivers the original text unchanged: never a success
+            reasons.append("no sentence was edited: nothing to deliver as a polished text")
         status = "success" if not reasons else "partial"
 
     check_report = {"summary": {"segments_in_scope": n_scope, "edited_units": len(report_units), "reviewed": n_scope - len(not_reviewed),
@@ -536,6 +605,10 @@ def main():
     for f in st["fields"]:
         desc = st["contract"].get(f, "") if isinstance(st["contract"], dict) else ""
         spec = E["fields"].get(f)
+        if isinstance(spec, dict) and "value" in spec and (spec.get("kind") or field_kind(f, desc)) in CHECKED_KINDS:
+            # a deliverable must be the text that was checked; a literal value here would bypass every check
+            uncertainty.append(f"field '{f}' ignored a literal \"value\": deliverables are built from the checked edits only")
+            spec = None
         if isinstance(spec, dict) and "value" in spec:
             result[f] = spec["value"]
             continue
@@ -587,8 +660,19 @@ def main():
     final = {"case_id": st["case_id"], "status": status, "headline": headline,
              "status_reason": "; ".join(reasons) or f"complete: all {n_scope} in-scope segments reviewed, no unresolved fail, "
                                                     f"{len(st['fields'])} contract field(s) filled, {len(unchanged_classes)}/{len(classes)} meaning classes preserved"}
+    # A contract field may be called anything, including "case_id" or "status". Those names belong to the run's own
+    # identity and state: a field must never overwrite them, or the platform loses the input id.
+    reserved = ("case_id", "status", "headline", "status_reason", "integrity", "skill", "run")
+    renamed = {}
     for f in st["fields"]:  # the contract fields come first, right after the conclusion
+        if f in reserved:
+            renamed[f] = result.get(f)
+            continue
         final[f] = result.get(f)
+    if renamed:
+        final["contract_field_values"] = renamed
+        uncertainty.append("contract field name(s) clash with the run's own keys and were kept under "
+                           f"\"contract_field_values\": {sorted(renamed)}")
     final.update({"integrity": integrity,
                   "change_summary": {"edited_units": len(report_units), "segments_in_scope": n_scope, "change_types": dict(types),
                                      "verdicts": dict(Counter(r["verdict"] for r in log))},

@@ -106,7 +106,7 @@
    "actual_value": 1.0,
    "reference_value": 1.0,
    "score": 1.0,
-   "explanation": "33/33 probes: damage must fail, benign copy-edits must not, and a non-waivable code must survive an accept reason",
+   "explanation": "35/35 probes: damage must fail, benign copy-edits must not, and a non-waivable code must survive an accept reason",
    "evidence_artifact": "metrics",
    "tolerance": 0.1
   }

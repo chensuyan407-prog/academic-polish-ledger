@@ -62,8 +62,8 @@ Also written: `result.json` (ordered `case_id`, `status`, `headline`, `status_re
 `integrity` with 14/14 meaning classes `preserved` and `boundary` with the diff and the open items), `change_log.json|csv`,
 `diff.md`, `diff.html`, `fact_map.json`, `check_report.json`, `termbase.csv`, `review.md`.
 
-Note: right after `ap_init.py` - before any edit is written - `result.json` already holds the ORIGINAL text in
-`polished_text` and says so in `status_reason` ("initialised only ... not a polished deliverable"). An interrupted run
+Note: right after `ap_init.py` - before any edit is written - `result.json` holds a "NOT POLISHED YET" marker in
+`polished_text` (never the original text) and says so in `status_reason` ("initialised only ... not a polished deliverable"). An interrupted run
 therefore still returns a deliverable plus an honest reason instead of a `null` field.
 
 ## What a bad edit looks like

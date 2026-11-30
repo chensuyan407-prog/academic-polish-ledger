@@ -420,7 +420,8 @@
     "detected_or_warned": true,
     "sentence_or_doc_failed": true,
     "codes_fired": [
-     "I14:fail"
+     "I14:fail",
+     "I15:fail"
     ],
     "baseline_numcite": false,
     "baseline_record_only": false,

@@ -2,7 +2,7 @@
  "case_id": "empty",
  "status": "partial",
  "headline": "0 of 0 in-scope segments polished (0 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status partial",
- "status_reason": "no edits submitted",
+ "status_reason": "no sentence was edited: nothing to deliver as a polished text",
  "polished_text": "",
  "integrity": {
   "verdict": "preserved",
@@ -167,6 +167,8 @@
     "encoding": "utf-8-sig",
     "repairs": [],
     "replacement_chars": 0,
+    "newline": "\n",
+    "bom": false,
     "mojibake_left": 0
    }
   }
@@ -196,7 +198,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:26:39.595266+00:00",
+  "built_at": "2026-11-30T12:01:35.492799+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

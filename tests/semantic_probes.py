@@ -31,6 +31,7 @@ DAMAGE = [
     ("time 2 h->2 days", "Incubation lasted 2 h.", "Incubation lasted 2 days.", "h", "days"),
     ("gene swap", "The TP53 gene was knocked out.", "The BRCA1 gene was knocked out.", "TP53", "BRCA1"),
     ("p value operator", "Effects were observed (p<0.05).", "Effects were observed (p>0.05).", "<", ">"),
+    ("formula subscript x2->x3", "The ratio x$_2$ was fixed.", "The ratio x$_3$ was fixed.", "2", "3"),
     ("sex swap", "Male participants reported pain.", "Female participants reported pain.", "Male", "Female"),
     ("cn subject/group swap", "对照组患者的评分较低。", "治疗组患者的评分较低。", "对照组", "治疗组"),
     ("cn 有毒->安全", "该化合物在高剂量下有毒。", "该化合物在高剂量下安全。", "有毒", "安全"),
@@ -50,6 +51,7 @@ BENIGN = [
     ("before treatment article", "Before treatment, the PSCs were stored.", "Before the treatment, the PSCs were stored.", "Before treatment", "Before the treatment"),
     ("IL-6 -> IL6 hyphen", "The IL-6 level was high.", "The IL6 level was high.", "IL-6", "IL6"),
     ("1,248 -> 1248", "The 1,248 cells were counted.", "The 1248 cells were counted.", "1,248", "1248"),
+    ("CO2 -> CO$_2$ notation", "CO2 emissions rose.", "CO$_2$ emissions rose.", "CO2", "CO$_2$"),
     ("n = 5 -> n=5", "Results: mice (n = 5) were used.", "Results: mice (n=5) were used.", "n = 5", "n=5"),
 ]
 

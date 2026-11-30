@@ -3,6 +3,7 @@
   {
    "preferred": "hard carbon",
    "variants": [],
+   "forms": [],
    "zh": "硬碳",
    "en": "hard carbon",
    "abbr": "",
@@ -12,6 +13,7 @@
   {
    "preferred": "initial Coulombic efficiency",
    "variants": [],
+   "forms": [],
    "zh": "首次库伦效率",
    "en": "initial Coulombic efficiency",
    "abbr": "ICE",
@@ -23,6 +25,9 @@
    "variants": [
     "Na-ion battery"
    ],
+   "forms": [
+    "sodium ion battery"
+   ],
    "zh": "钠离子电池",
    "en": "sodium-ion battery",
    "abbr": "SIB",
@@ -32,6 +37,7 @@
   {
    "preferred": "sodium storage mechanism",
    "variants": [],
+   "forms": [],
    "zh": "储钠机制",
    "en": "sodium storage mechanism",
    "abbr": "",

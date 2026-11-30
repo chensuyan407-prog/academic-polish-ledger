@@ -49,9 +49,18 @@ CONTRAST_PAIRS = [("control", "treatment"), ("control", "experimental"), ("in vi
                   ("male", "female"), ("toxic", "safe"), ("toxic", "nontoxic"), ("mice", "rats"), ("upregulated", "downregulated"),
                   ("up-regulated", "down-regulated"), ("positive", "negative"), ("sensitive", "resistant"), ("inhibit", "promote"),
                   ("inhibited", "promoted"), ("对照", "治疗"), ("体内", "体外"), ("治疗前", "治疗后"), ("有毒", "安全"),
-                  ("男性", "女性"), ("上调", "下调"), ("阳性", "阴性"), ("敏感", "耐药"), ("促进", "抑制")]
+                  ("男性", "女性"), ("上调", "下调"), ("阳性", "阴性"), ("敏感", "耐药"), ("促进", "抑制"),
+                  ("high", "low"), ("higher", "lower"), ("large", "small"), ("strong", "weak"), ("fast", "slow"),
+                  ("mouse", "rat"), ("dry", "wet"), ("soluble", "insoluble"), ("stable", "unstable"),
+                  ("crystalline", "amorphous"), ("小鼠", "大鼠"), ("升高", "降低")]
 CONTRAST_TERMS = {t for pair in CONTRAST_PAIRS for t in pair}
-ID_RE = re.compile(r"\b(?=[A-Za-z0-9-]*[A-Z])(?=[A-Za-z0-9-]*\d)[A-Za-z][A-Za-z0-9-]*\b|\b[A-Z]{2,}[A-Za-z0-9-]*\b")
+# Entity tokens: an acronym or letter+digit code (TP53, PSCs), a lower-case gene/protein/sample code (p53, il6, s1),
+# a metal symbol in a formula (Pd/C) and a standalone element symbol (Au, Pt, Ni). Element symbols are a closed set and
+# the ambiguous ones that are ordinary English words (In, As, At, No, He, Be, I, B, C, N, O, S, P, H, F, K, V, W, U, Y)
+# are left out on purpose.
+ELEMENTS = r"Ag|Al|Au|Ba|Bi|Br|Ca|Cd|Ce|Cl|Co|Cr|Cu|Fe|Ga|Ge|Hg|Ir|La|Li|Mg|Mn|Mo|Na|Nb|Ni|Os|Pb|Pd|Pt|Rh|Ru|Sb|Sc|Se|Si|Sn|Sr|Ta|Te|Ti|Tl|Zn|Zr"
+ID_RE = re.compile(r"\b(?=[A-Za-z0-9-]*[A-Z])(?=[A-Za-z0-9-]*\d)[A-Za-z][A-Za-z0-9-]*\b|\b[A-Z]{2,}[A-Za-z0-9-]*\b"
+                   r"|\b[A-Z][a-z]?/(?=[A-Z])|\b[a-z]{1,2}\d{1,3}\b|\b(?:" + ELEMENTS + r")\b")
 
 
 def _ms(lst):
@@ -119,6 +128,12 @@ def _visible(text):
     return "".join(masked)
 
 
+def _formula_digits(text):
+    """Digits attached to a letter (CO2, TP53, IL-6, x_2 after math is flattened): part of a name or formula."""
+    plain = re.sub(r"\$([^$]*)\$", lambda m: re.sub(r"[^A-Za-z0-9]", "", m.group(1)), text)
+    return Counter(re.findall(r"(?:(?<=[A-Za-z])|(?<=[A-Za-z]-))\d+", _visible(plain)))
+
+
 def _identifiers(text):
     """Gene, compound, sample and acronym tokens, normalised: hyphens dropped, upper-cased, plural -S removed."""
     out = []
@@ -130,6 +145,15 @@ def _identifiers(text):
             t = t[:-1]
         out.append(t.upper())
     return out
+
+
+def _exact_form_re(term):
+    """A regex for one literal spelling of a term: hyphens stay hyphens and spaces stay spaces, so
+    'density-functional theory' does not match 'density functional theory' (which is the whole point here)."""
+    out = []
+    for ch in term:
+        out.append(r"-" if ch == "-" else (r"\s+" if ch.isspace() else re.escape(ch)))
+    return re.compile(r"(?<![\w-])" + "".join(out) + r"(?![\w-])", re.I) if out else None
 
 
 def _contrast_hits(text):
@@ -184,14 +208,24 @@ def check_pair(orig, rev, mode="polish", records=None, accept=None, genre=None, 
     cmp_b = Counter(re.findall(r"([<>≤≥])\s*(?=[-−+]?\d)", _visible(rev)))
     if cmp_a != cmp_b:
         add("I01", FAIL, f"comparison operator changed: {dict(cmp_a)} -> {dict(cmp_b)}")
+    # I01 formula digits: the 2 in x$_2$ or CO2 is a value of the formula; x$_2$ -> x$_3$ changes the substance
+    fd_a, fd_b = _formula_digits(orig), _formula_digits(rev)
+    if fd_a != fd_b:
+        add("I01", FAIL, f"formula digit changed: {dict(fd_a)} -> {dict(fd_b)}")
     # I16 identifiers: a swapped gene, compound or sample name is a different entity
     lost_id, new_id = _diff_ms(_identifiers(orig), _identifiers(rev))
     if lost_id and new_id:
         add("I16", FAIL, f"identifier changed: {lost_id} -> {new_id}")
-    # I15 contrast terms: one side of an opposite pair replaced by the other side
+    # I15 contrast terms: one side of an opposite pair replaced by the other side. Only a real swap counts - one side
+    # gone and its own partner newly present - so "low" -> "small" (two different axes) is not a contrast swap.
     ca_, cb_ = _contrast_hits(orig), _contrast_hits(rev)
-    if ca_ - cb_ and cb_ - ca_:
-        add("I15", FAIL, f"contrast term swapped: {sorted(ca_ - cb_)} -> {sorted(cb_ - ca_)}")
+    swapped = []
+    for x, y in CONTRAST_PAIRS:
+        for gone, came in ((x, y), (y, x)):
+            if gone in ca_ and gone not in cb_ and came in cb_ and came not in ca_:
+                swapped.append(f"{gone}->{came}")
+    if swapped:
+        add("I15", FAIL, f"contrast term swapped: {sorted(set(swapped))}")
     pa, pb = protected_tokens(orig), protected_tokens(rev)
     for p in (pa, pb):  # LaTeX cite commands count as citations, ref/eqref commands as cross-references
         lc = p.pop("latex_cmd", [])
@@ -264,7 +298,12 @@ def check_pair(orig, rev, mode="polish", records=None, accept=None, genre=None, 
         qa, qb = bool(ha.get(q)), bool(hb.get(q))
         if qa != qb:
             code = "I11u" if q == "quantifier_universal" else "I11"
-            add(code, FAIL, f"{q.split('_')[1]} quantifier {'removed' if qa else 'added'}: {ha.get(q, [])} -> {hb.get(q, [])}")
+            sev = FAIL
+            if code == "I11u" and qb and not qa and (hb.get("quantifier_majority") or hb.get("quantifier_partial")):
+                # 大部分样品均开裂 / many samples all failed: 均/都 here is distributive emphasis, the claim is still
+                # "most"/"some". A real all<->most swap loses the other class too, so that still fails on I11.
+                sev = WARN
+            add(code, sev, f"{q.split('_')[1]} quantifier {'removed' if qa else 'added'}: {ha.get(q, [])} -> {hb.get(q, [])}")
     # I12 causal
     cau = lambda h: [w for w in h.get("causal", []) if w not in INFERENTIAL]  # noqa: E731
     inf = lambda h: [w for w in h.get("causal", []) if w in INFERENTIAL]  # noqa: E731
@@ -301,6 +340,9 @@ def check_pair(orig, rev, mode="polish", records=None, accept=None, genre=None, 
         covered = [False] * len(hs)
         for k, r in enumerate(records):
             fr, to = r.get("from", ""), r.get("to", "")
+            # a deletion that ends at a sentence boundary removes a whole claim, even inside a merged unit (I17)
+            if fr.strip() and not to.strip() and len(fr.strip()) >= 15 and re.search(r"[.!?。！？]$", fr.strip()):
+                add("I17", FAIL, f"record {k + 1} deletes a whole sentence: {fr.strip()[:60]!r}")
             if not (r.get("reason") or "").strip():
                 add("R01", FAIL, f"record {k + 1} has no reason")
             typ = (r.get("type") or "").strip().lower()
@@ -395,7 +437,8 @@ def doc_checks(rev_text, terms, mode="polish", pairs=None, segs=None):
                     for sg in segs:
                         if rx.search(sg.get("revised", sg["text"])):
                             sids.append(sg["sid"])
-                out.append({"code": "D01", "severity": FAIL if e.get("source") not in ("agent",) else WARN,
+                # agent-defined terms count too: a term the editor decided on must be used in that form everywhere
+                out.append({"code": "D01", "severity": FAIL,
                             "detail": f"variant '{v}' used {len(hits)}x; termbase prefers '{e['preferred']}'", "sids": sids[:20],
                             "term": e["preferred"]})
     # D02 term alignment for translation
@@ -444,9 +487,9 @@ def doc_checks(rev_text, terms, mode="polish", pairs=None, segs=None):
         hy.setdefault((m.group(1).lower(), m.group(2).lower()), set()).add("hyphen")
     for (a, b) in list(hy):
         if re.search(r"(?<![\w-])" + a + r" " + b + r"(?![\w-])", plain, flags=re.I):
-            out.append({"code": "D04", "severity": WARN, "detail": f"'{a}-{b}' and '{a} {b}' both used", "term": f"{a}-{b}"})
+            out.append({"code": "D04", "severity": FAIL, "detail": f"'{a}-{b}' and '{a} {b}' both used", "term": f"{a}-{b}"})
         if re.search(r"(?<![\w-])" + a + b + r"(?![\w-])", plain, flags=re.I):
-            out.append({"code": "D04", "severity": WARN, "detail": f"'{a}-{b}' and '{a}{b}' both used", "term": f"{a}-{b}"})
+            out.append({"code": "D04", "severity": FAIL, "detail": f"'{a}-{b}' and '{a}{b}' both used", "term": f"{a}-{b}"})
     del words
     for e in terms:
         rx = term_regex(e["preferred"])
@@ -454,13 +497,20 @@ def doc_checks(rev_text, terms, mode="polish", pairs=None, segs=None):
             forms = Counter(m.group(0).rstrip("s") for m in rx.finditer(plain)
                             if not re.search(r"(?:^|[.!?]\s+|\n)$", plain[max(0, m.start() - 3):m.start()]))
             if len(forms) > 1:
-                out.append({"code": "D04", "severity": WARN, "detail": f"term '{e['preferred']}' written in several forms: {dict(forms)}", "term": e["preferred"]})
+                out.append({"code": "D04", "severity": FAIL, "detail": f"term '{e['preferred']}' written in several forms: {dict(forms)}", "term": e["preferred"]})
+        # a termbase variant that differs only by hyphen/space is not a "variant" (same term), but the text still has to
+        # follow the preferred spelling: warn, so the editor sees the drift instead of never hearing about it
+        for v in e.get("forms") or []:
+            rx2 = _exact_form_re(v)
+            if rx2 and rx2.search(plain):
+                out.append({"code": "D04", "severity": WARN, "term": e["preferred"],
+                            "detail": f"the text writes '{v}'; the termbase preferred form is '{e['preferred']}' (hyphen/space drift)"})
     # D05 US/UK
     for us, uk in US_UK:
         a = len(re.findall(r"(?<![a-z])" + us, plain, flags=re.I))
         b = len(re.findall(r"(?<![a-z])" + uk, plain, flags=re.I))
         if a and b:
-            out.append({"code": "D05", "severity": WARN, "detail": f"mixed spelling: {us}* x{a} and {uk}* x{b}"})
+            out.append({"code": "D05", "severity": FAIL, "detail": f"mixed spelling: {us}* x{a} and {uk}* x{b}"})
     return out
 
 

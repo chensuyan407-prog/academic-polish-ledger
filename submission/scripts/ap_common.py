@@ -30,9 +30,12 @@ def dump_json(obj, path):
         json.dump(obj, fh, ensure_ascii=False, indent=1)
 
 
-def write_text(path, text):
+def write_text(path, text, newline="\n", bom=False):
+    """Write text. newline/bom let the polished manuscript keep the input file's line endings and BOM, so an author
+    diffing polished against original sees only real edits."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    with open(path, "w", encoding="utf-8-sig" if bom else "utf-8", newline=newline) as fh:
         fh.write(text)
 
 
@@ -86,6 +89,9 @@ def decode_bytes(raw):
         if nrun and _mojibake_score(fixed) < before:
             info["repairs"].append(f"reversed UTF-8 read as CP1252 in {nrun} places ({before} -> {_mojibake_score(fixed)} suspicious sequences); check those words")
             text = fixed
+    # remember the file's line endings and BOM so the polished file can be written back the same way
+    info["newline"] = "\r\n" if "\r\n" in text else ("\r" if "\r" in text else "\n")
+    info["bom"] = raw.startswith(b"\xef\xbb\xbf")
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     if "\u00a0" in text:
         info["repairs"].append(f"{text.count(chr(0xa0))} no-break spaces kept as-is")
@@ -564,7 +570,11 @@ def load_termbase(path_or_obj):
             pref = pref[0] if pref else ""
         if not pref:
             continue
-        entries.append({"preferred": pref, "variants": [v for v in var if _norm_term(v) != _norm_term(pref)], "zh": zh if zh != pref else (zh or ""),
+        # A variant that differs from the preferred form only by hyphen/space is dropped from "variants" (the matcher
+        # treats the two as the same term), but it is kept as a "form" so the drift can still be reported.
+        forms = [v for v in var if v.lower() != pref.lower() and re.sub(r"[\s-]+", "", v.lower()) == re.sub(r"[\s-]+", "", pref.lower())]
+        entries.append({"preferred": pref, "variants": [v for v in var if _norm_term(v) != _norm_term(pref)], "forms": forms,
+                        "zh": zh if zh != pref else (zh or ""),
                         "en": en, "abbr": abbr if isinstance(abbr, str) else "", "note": note if isinstance(note, str) else "", "source": src or "inline"})
     return entries
 

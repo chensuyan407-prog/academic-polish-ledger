@@ -26,6 +26,8 @@
      "reversed UTF-8 read as CP1252 in 3 places (3 -> 0 suspicious sequences); check those words"
     ],
     "replacement_chars": 0,
+    "newline": "\n",
+    "bom": false,
     "mojibake_left": 0
    },
    "lang": "en",
@@ -70,5 +72,5 @@
  "termbase_path": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\mojibake\\work\\termbase.json",
  "out": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\mojibake\\output",
  "work": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\mojibake\\work",
- "init_at": "2026-11-30T11:26:39.674921+00:00"
+ "init_at": "2026-11-30T12:01:35.583864+00:00"
 }

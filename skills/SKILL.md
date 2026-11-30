@@ -3,7 +3,7 @@ name: academic-polish-ledger
 description: Minimal-edit academic language polishing (English and Chinese, plus zh<->en translation) that returns the full polished text in its original format (txt, Markdown, LaTeX, DOCX) with a sentence-by-sentence change ledger (original, revised, from -> to, type, reason) and a per-class integrity report showing that no number, unit, citation, Fig./Table/Eq. reference, hedge, quantifier, condition or cause/association wording moved. Use for polish, copy-edit, proofread, 润色, 修改语病, 统一术语, 去口语化, 学术语气调整, or translation of a manuscript, abstract, thesis chapter, grant proposal or reviewer response. Not for content questions, summaries, literature search or writing new text.
 ---
 
-# academic-polish-ledger (v0.2.1)
+# academic-polish-ledger (v0.2.2)
 
 You decide how each sentence should read. Five standard-library Python scripts keep the text in its format, record every
 change and prove that no fact or claim strength moved. Python 3.8+ (PyMuPDF only for PDF input).
@@ -37,7 +37,8 @@ line and answer directly. Sections named in the task are the only ones in scope;
 5. **Fix every FAIL** and rebuild (idempotent). For a flag you intend, keep the sentence and add
    `"accept": {"CODE": "why"}` - accepted flags are listed for the author, never hidden. Then the next chunk.
 6. **Finish.** Rebuild with `--reviewed-all` if you read every chunk but left some chunk files without `"status": "done"`:
-   it declares the review complete (recorded in `uncertainty`) and creates no edits. Out of budget: build anyway -
+   it declares the review complete (recorded in `uncertainty`) and creates no edits. It is ignored when no sentence was
+   edited, and a build with zero edited sentences is always `partial`. Out of budget: build anyway -
    unreviewed chunks stay original, status `partial`, and the result lists them.
 
 ## Edit file (`work/edits/chunk_NN.json`)
@@ -101,9 +102,15 @@ I15 contrast term swapped (control/treatment, in vitro/in vivo, before/after, to
 **Not waivable by `accept`**: I01, I02, I04, I16, R01, R02. A flag on these means the sentence or the record is wrong; fix it.
 Records: R01 record not verifiable / no type or reason · R02 change without a record · R03 heavy rewrite (>55 % tokens)
 without a restructure type · R04 residual style problem · R05 record without effect / unknown type.
-Document: D01 termbase variant used (given termbase: fail; agent terms: warn) · D02 source term not rendered with its target
-(translation) · D03 abbreviation defined late/twice/differently or never · D04 hyphen/space/case drift · D05 mixed US/UK
-spelling · S02 untranslated sentence. In translation mode a hedge level may shift by one (warn).
+Document: D01 termbase or your own term's variant used (fail) · D02 source term not rendered with its target
+(translation) · D03 abbreviation defined late/twice/differently or never · D04 hyphen/space/case drift (fail) · D05 mixed
+US/UK spelling (fail) · D06 your own terms conflict with each other or the termbase (fail) · D07 most edited sentences
+rewritten wholesale (>55 % tokens, polish mode, fail) · S02 untranslated sentence · S03 edit outside the requested
+sections (refused, fail). Document codes can be waived only with `accept_doc` and a reason. In translation mode a hedge
+level may shift by one (warn); a dropped condition is a fail.
+Build rules: an edit file cannot switch the mode (the detected mode stands; re-run init with `--mode`); a `done` chunk
+covers only the sentences ap_init assigned to it; a literal `"value"` cannot replace a checked deliverable; a malformed
+edit is dropped and listed in `uncertainty`.
 
 ## Outputs (`/app/output`)
 
@@ -114,13 +121,17 @@ significance, novelty/promotional, negation, quantifiers, causality, conditions,
 `artifacts`, `polished_files`, `sources`, `needs_confirmation`, `uncertainty`, `termbase_conflicts`, `boundary` (diff
 files, unreviewed and out-of-scope segments, unresolved fails, open items).
 
+The polished manuscript file is written back with the **input's own line endings and BOM** (a CRLF Word/LaTeX file
+stays CRLF), so diffing it against the original shows only real edits; the `.md` reading copy is always LF/UTF-8.
+
 Also: `polished.<ext>` in the input format (+ `polished.md`; DOCX -> `polished.docx`), `change_log.json|.md|.csv`,
 `diff.md` + `diff.html` (side-by-side preview), `bilingual.md|.csv` (translation, or when asked), `termbase.csv`,
 `fact_map.json` (numbers, citations, refs, hedges, negation, quantifiers, causal words, conditions before/after per
 sentence, with a preserved flag), `check_report.json`, `review.md`.
 
-Status: `success` only if every in-scope sentence was reviewed, no fail is left and every contract field is filled; else
-`partial` with the reason; `failed` if no manuscript text could be read. A contract field whose name the scripts do not
+Status: `success` only if every in-scope sentence was reviewed, **at least one sentence was edited**, no fail is left and
+every contract field is filled; else `partial` with the reason; `failed` if no manuscript text could be read. A build with
+no edited sentence delivers the original text unchanged, so it is never a success - edit the sentences that need it. A contract field whose name the scripts do not
 recognise is filled with the deliverable plus a recap (never null) and listed in `uncertainty`; that alone does not
 downgrade the status. Never edit result.json by hand to change the status.
 

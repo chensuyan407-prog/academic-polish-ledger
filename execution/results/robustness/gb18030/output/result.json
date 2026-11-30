@@ -1,8 +1,8 @@
 {
  "case_id": "gbk",
- "status": "success",
- "headline": "0 of 2 in-scope segments polished (0 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
- "status_reason": "complete: all 2 in-scope segments reviewed, no unresolved fail, 1 contract field(s) filled, 17/17 meaning classes preserved",
+ "status": "partial",
+ "headline": "0 of 2 in-scope segments polished (0 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status partial",
+ "status_reason": "no sentence was edited: nothing to deliver as a polished text",
  "润色全文": "本文研究了氧空位对电导率的影响。结果表明，电导率提高了约25%。",
  "integrity": {
   "verdict": "preserved",
@@ -167,6 +167,8 @@
     "encoding": "gb18030",
     "repairs": [],
     "replacement_chars": 0,
+    "newline": "\n",
+    "bom": false,
     "mojibake_left": 0
    }
   }
@@ -196,7 +198,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:26:40.100076+00:00",
+  "built_at": "2026-11-30T12:01:36.050668+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

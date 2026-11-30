@@ -85,6 +85,10 @@ original severity is kept in `severity_original` and the item is listed in needs
 1. **Edit at sentence level, record at span level.** Each record must be locatable in the original (`from`) and the revised
    sentence (`to`); a token diff (word-level for Latin script, character-level for CJK) must be fully covered by records.
    This makes every change reviewable on its own and stops silent rewrites.
+1b. **Format fidelity.** The polished manuscript file is written back with the input's line endings (CRLF, CR or LF)
+   and its UTF-8 BOM, so `diff polished.txt manuscript.txt` shows only the edits; the Markdown reading copy stays
+   LF/UTF-8. DOCX is rebuilt as paragraph text (run formatting is not kept - a stated limit).
+
 2. **Meaning invariants.** For each edited unit the original and revised sentences are reduced to profiles: numbers with
    units (digits and number words, thousands separators and dash styles normalised; a hyphen or space before a unit,
    `10nm` / `10-nm` / `10 nm`, is formatting and compares equal), citation markers (`[3]`, `[1-3]`, author–year,
@@ -95,8 +99,11 @@ original severity is kept in `severity_original` and the item is listed in needs
    拟, aim to): losing a hedge without an equal or weaker replacement is a strengthened claim. An association replaced by
    an effect verb (associated with -> increased the risk of) counts as a causal claim. Antonym swaps show up as one
    polarity losing words while the other gains, or as an opposite pair (control/treatment, in vitro/in vivo, before/after,
-   toxic/safe, male/female, 对照/治疗 ...) traded one for the other. Deleting a whole sentence is its own failure: its
-   claims, data and citations leave the text with it.
+   toxic/safe, male/female, 对照/治疗 ...). I15 fires only on a real swap of one side of a known pair for its own partner
+   ("low" -> "small" is a different axis and is not a contrast swap). Entity identifiers (I16) cover acronyms and
+   letter+digit codes (`TP53`), lower-case protein/sample codes (`p53`), metal symbols in a formula (`Pd/C`) and
+   standalone element symbols from a closed set (`Au`, `Pt`, `Ni`). Deleting a whole sentence is its own failure (I17):
+   its claims, data and citations leave the text with it.
 3. **Termbase sweep** over the whole revised text, tolerant to case, hyphen/space variation and plurals; termbase terms are
    masked before the meaning checks (so 首次库伦效率 is not a novelty claim). Internal termbase conflicts are reported and not
    enforced. Abbreviations: definitions "long form (ABBR)" / "中文（ABBR）", first use vs definition, redefinition, different
@@ -108,7 +115,7 @@ original severity is kept in `severity_original` and the item is listed in needs
    visible to the author. Only an explicit `"status": "done"` declares a chunk reviewed - a missing status is not a
    review - and `--reviewed-all` lets the editor declare the review complete at the end, recorded in `uncertainty`. When
    every chunk file has edits but none is marked done, the build says so instead of just reporting `partial`.
-6. **No null deliverables.** `ap_init.py` already writes the contract text field(s) with the ORIGINAL text and says so in
+6. **No null deliverables.** `ap_init.py` writes a "NOT POLISHED YET" marker into the contract text field(s), never the original text, and says so in
    `status_reason`; every later build replaces them with the polished text. An interrupted run therefore still returns
    the whole manuscript plus an honest reason instead of an empty field.
 7. **Some flags cannot be waived.** `I01` (numbers/units), `I02` (citations), `I04` (math/LaTeX), `I16` (identifiers),
@@ -137,6 +144,16 @@ Robustness (13 checks) all pass: missing case.json, empty manuscript, mojibake r
 input (20 chunks; one chunk edited -> partial, 570 unreviewed sentences listed), broken edit JSON, unknown sid, Japanese sentence, DOCX in/out, PDF-only
 input, deterministic rebuild, standalone audit of a full-paragraph rewrite.
 
+Adversarial suites (`tests/adversarial/`, `python tests/adversarial/run_all.py`): 162 checks, all green, built from
+their own documents rather than the author's cases - no-op fidelity (byte-identical polished file, CRLF/BOM kept), edit
+locality, determinism and re-init idempotency, 40-name contract-field fuzz, the accept/non-waivable matrix, 28 benign
+rewrites that must not fail, a 31-case meaning-change matrix, 3000-sentence scale (2.8 s), CLI/path robustness (unicode
+paths, missing/invalid case.json, missing manuscript), LaTeX and DOCX fidelity, integrity/boundary wiring, duplicate
+sentences, edit edge cases (duplicate sid, non-consecutive merge, blank revision), an encoding matrix (UTF-8 BOM, UTF-16,
+GB18030, CP1252, CRLF, lone CR), pathological inputs (empty, headings only, emoji, RTL, zero-width), five contract shapes,
+six termbase formats, mode/genre detection, change-log completeness, document-level accept, translation end to end,
+multi-document edits, status semantics, fact-map consistency, incremental rebuild and the section filter.
+
 Meaning probes (`tests/semantic_probes.py`, run by `tests/run_eval.py` and reported in `metrics.json` /
 `characterization.json`): 33/33 as expected - 24 damage probes that must fail (entity swap mice->rats, group swap,
 in vitro->in vivo, significant->notable, all->most, increase->decrease, before->after, toxic->safe, author-name swap,
@@ -163,19 +180,32 @@ reference key, so a supplementary -> main reference swap was not flagged; supple
 - DOCX output keeps paragraph text only (no run formatting, tables, comments or tracked changes); PDF input loses layout.
 - Termbase matching is surface-based (case, hyphen, plural); inflected Chinese compounds or synonyms outside the list are not found.
 - The self-evaluation uses the author's own cases, gold edits and defects; it measures the checker, not a model's polishing quality.
+- Measured lexical limits (`tests/adversarial/`): a single-letter sample label (`Sample A` -> `Sample B`) is not tracked;
+  a swap inside one quantifier class (`some` -> `few`) keeps the class, so it is not flagged; adding a condition is a warn
+  (I13) by design, not a fail; a clause dropped inside a merged sentence is only caught when it takes a number, citation or
+  reference with it.
+- A termbase variant that differs from the preferred form only by hyphen/space is not a "variant" (the matcher treats the
+  two as the same term); it is reported as a D04 hyphen/space-drift warning instead, and only for the exact spelling.
 
 ## Maintenance
 
 - Add discipline vocabulary in `rules/lexicon.json` (keep class names; add `exclude_*` entries for false hits) and style rules
   in `rules/style_rules.json` (`residual: true` re-checks them on the revised text). Re-run `python tests/run_eval.py` in the
   bundle to see the effect on detection and false positives.
-- Version: 0.2.1 (2026-11-30). Scripts and rules are deterministic: same inputs and edits -> same outputs (timestamps aside).
+- Version: 0.2.2 (2026-11-30). Scripts and rules are deterministic: same inputs and edits -> same outputs (timestamps aside).
   Changes since 0.1.0 (all covered by `tests/run_eval.py` + `tests/semantic_probes.py`, metrics unchanged): contract fields
   are never null and never downgrade the status; `result.json` leads with `headline`/`status_reason` and the contract fields
   and carries the `integrity` and `boundary` blocks; a translate mode that does not fit the manuscript language falls back to
   `polish`; only an explicit `status: "done"` marks a chunk reviewed and `--reviewed-all` declares a complete review;
-  `ap_init.py` pre-fills the text field with the original text so an interrupted run still returns a deliverable; SKILL.md is
+  `ap_init.py` writes a "NOT POLISHED YET" marker into the text field (never the original text), `--reviewed-all` is ignored
+  without edits, and a zero-edit build is always `partial`; SKILL.md is
   shorter and states the `$SKILL_DIR` / `/skills/weekly-skill` path rule explicitly; new checks I15 (opposite pair traded),
   I16 (entity identifier swapped), I17 (sentence deleted) and a comparison-operator check under I01, with a non-waivable set;
   unit-spacing (`10-nm` -> `10 nm`) and subscript notation (`CO2` -> `CO$_2$`) no longer read as content changes, and the
   promotional lexicon no longer fires on a plain "best fit".
+  Since 0.2.1 (found by `tests/adversarial/`): the polished file keeps the input's line endings and BOM; a contract field
+  named `case_id`/`status`/`headline`/`status_reason` can no longer overwrite the run's own keys (its value is kept under
+  `contract_field_values`); I15 only fires on a real pair swap; I16 also reads element symbols and lower-case protein
+  codes; `I11u` is a warning when a distributive 均/都 is added next to 大部分/部分 (the claim is still "most"); a
+  hyphen/space-only termbase variant is reported as a D04 warning; and a build with no edited sentence is a `partial`,
+  never a `success`.

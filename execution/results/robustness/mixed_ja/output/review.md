@@ -1,6 +1,6 @@
 # Review - ja
 
-- status: **success** — complete: all 2 in-scope segments reviewed, no unresolved fail, 1 contract field(s) filled, 17/17 meaning classes preserved
+- status: **partial** — no sentence was edited: nothing to deliver as a polished text
 - mode: polish; genre: journal
 - segments in scope: 2; edited: 0; not reviewed: 0
 - change types: {}

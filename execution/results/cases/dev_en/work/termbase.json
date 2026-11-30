@@ -6,6 +6,7 @@
     "perovskite solar battery",
     "perovskite photovoltaic cell"
    ],
+   "forms": [],
    "zh": "",
    "en": "",
    "abbr": "PSC",
@@ -18,6 +19,7 @@
     "photoelectric conversion efficiency",
     "conversion efficiency"
    ],
+   "forms": [],
    "zh": "",
    "en": "",
    "abbr": "PCE",
@@ -28,6 +30,9 @@
    "preferred": "hole transport layer",
    "variants": [
     "hole transporting layer"
+   ],
+   "forms": [
+    "hole-transport layer"
    ],
    "zh": "",
    "en": "",
