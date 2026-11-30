@@ -1,8 +1,8 @@
 {
  "case_id": "dev-tex-methods",
  "status": "success",
- "headline": "6 of 7 in-scope segments polished (6 sentences changed); 14/14 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
- "status_reason": "complete: all 7 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 14/14 meaning classes preserved",
+ "headline": "6 of 7 in-scope segments polished (6 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
+ "status_reason": "complete: all 7 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 17/17 meaning classes preserved",
  "revised_tex": "\\section{Methods}\n\\label{sec:methods}\nThe model was trained on 12,000 images using the Adam optimizer \\cite{kingma2015} with a learning rate of $10^{-4}$. As shown in Fig.~\\ref{fig:arch}, the network consists of three convolutional blocks. Data augmentation, e.g., random cropping and flipping, was applied to all training images.\n\nWe found that the accuracy is significantly higher than that of the baseline ($p < 0.01$, Table~\\ref{tab:res}), which suggests that the attention module may improve feature extraction. Training took approximately 6 hours on a single GPU, and no early stopping was used.\n\\begin{equation}\nL = -\\sum_i y_i \\log \\hat{y}_i\n\\end{equation}\n% TODO: add hyperparameter table\nwhere $y_i$ is the ground-truth label and $\\hat{y}_i$ is the predicted probability.\n",
  "edit_list": [
   {
@@ -140,8 +140,8 @@
  ],
  "integrity": {
   "verdict": "preserved",
-  "classes_checked": 14,
-  "classes_unchanged": 14,
+  "classes_checked": 17,
+  "classes_unchanged": 17,
   "classes": {
    "numbers_and_units": {
     "verdict": "preserved",
@@ -222,6 +222,24 @@
     "accepted": 0
    },
    "direction_of_change": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "contrast_terms": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "entity_identifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "sentence_deleted": {
     "verdict": "preserved",
     "fails": 0,
     "warns": 0,
@@ -473,7 +491,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:03:12.243502+00:00",
+  "built_at": "2026-11-30T11:26:28.590695+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

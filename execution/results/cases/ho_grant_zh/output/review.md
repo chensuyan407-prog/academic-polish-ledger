@@ -1,6 +1,6 @@
 # Review - ho-grant-zh
 
-- status: **success** — complete: all 5 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 11/14 meaning classes preserved
+- status: **success** — complete: all 5 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 14/17 meaning classes preserved
 - mode: polish; genre: grant
 - segments in scope: 5; edited: 4; not reviewed: 0
 - change types: {'concision': 1, 'register': 3, 'collocation': 1, 'terminology': 1}

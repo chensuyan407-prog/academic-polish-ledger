@@ -1,8 +1,8 @@
 {
  "case_id": "ho-grant-zh",
  "status": "success",
- "headline": "4 of 5 in-scope segments polished (4 sentences changed); 11/14 meaning classes preserved, 0 unresolved fail(s), 3 accepted override(s); status success",
- "status_reason": "complete: all 5 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 11/14 meaning classes preserved",
+ "headline": "4 of 5 in-scope segments polished (4 sentences changed); 14/17 meaning classes preserved, 0 unresolved fail(s), 3 accepted override(s); status success",
+ "status_reason": "complete: all 5 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 14/17 meaning classes preserved",
  "润色稿": "本项目针对锂金属负极枝晶生长问题，提出一种新的人工SEI膜设计策略。前期结果显示，该策略可将对称电池的循环寿命从200 h延长至800 h以上（图2）。这一结果优于已报道的同类工作，并明显抑制了枝晶生长。然而，在高电流密度（>3 mA cm-2）下，锂金属负极的枝晶抑制效果仍不理想[8]。因此，本项目拟进一步研究SEI膜组成与锂沉积形貌之间的关系，以期为高能量密度电池的开发提供指导。",
  "修改清单": [
   {
@@ -109,8 +109,8 @@
  ],
  "integrity": {
   "verdict": "preserved",
-  "classes_checked": 14,
-  "classes_unchanged": 11,
+  "classes_checked": 17,
+  "classes_unchanged": 14,
   "classes": {
    "numbers_and_units": {
     "verdict": "preserved",
@@ -195,6 +195,24 @@
     "fails": 0,
     "warns": 0,
     "accepted": 1
+   },
+   "contrast_terms": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "entity_identifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "sentence_deleted": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
    }
   },
   "segments_checked": 4,
@@ -438,7 +456,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:03:14.638506+00:00",
+  "built_at": "2026-11-30T11:26:35.883455+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

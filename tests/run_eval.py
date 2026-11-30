@@ -386,6 +386,14 @@ def main():
              "gold_fixed_planted_errors": sum(r["gold_fixed"] for r in lr) / len(lr) if lr else None}
         metrics["sets"][s] = m
         all_rows[s] = {"mutations": rows_b, "lint": lr}
+    # meaning-check probes (tests/semantic_probes.py): the intent of every check, end to end
+    pr = run([os.path.join(ROOT, "tests", "semantic_probes.py")])
+    mm = re.search(r"(\d+)/(\d+) as expected", pr.stdout or "")
+    metrics["semantic_probes"] = {"exit": pr.returncode,
+                                  "total": int(mm.group(2)) if mm else None,
+                                  "passed": int(mm.group(1)) if mm else None,
+                                  "ratio": (int(mm.group(1)) / int(mm.group(2))) if mm else None,
+                                  "stdout": (pr.stdout or "").strip()[-2000:]}
     if not a.no_robustness:
         rb = robustness()
         metrics["robustness"] = {k: v.get("ok") for k, v in rb.items()}

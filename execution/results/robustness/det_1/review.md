@@ -1,6 +1,6 @@
 # Review - dev-en-perovskite
 
-- status: **success** — complete: all 13 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 13/14 meaning classes preserved
+- status: **success** — complete: all 13 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 16/17 meaning classes preserved
 - mode: polish; genre: journal
 - segments in scope: 13; edited: 10; not reviewed: 0
 - change types: {'chinglish': 2, 'agreement': 3, 'terminology': 3, 'article': 3, 'register': 2, 'grammar': 1, 'number-agreement': 1, 'punctuation': 1, 'collocation': 1, 'spelling': 1}

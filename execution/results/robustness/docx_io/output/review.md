@@ -1,6 +1,6 @@
 # Review - docx
 
-- status: **success** — complete: all 3 in-scope segments reviewed, no unresolved fail, 2 contract field(s) filled, 14/14 meaning classes preserved
+- status: **success** — complete: all 3 in-scope segments reviewed, no unresolved fail, 2 contract field(s) filled, 17/17 meaning classes preserved
 - mode: polish; genre: journal
 - segments in scope: 3; edited: 2; not reviewed: 0
 - change types: {'agreement': 1, 'register': 1}

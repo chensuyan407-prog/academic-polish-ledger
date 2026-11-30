@@ -1,13 +1,13 @@
 {
  "case_id": "gbk",
  "status": "success",
- "headline": "0 of 2 in-scope segments polished (0 sentences changed); 14/14 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
- "status_reason": "complete: all 2 in-scope segments reviewed, no unresolved fail, 1 contract field(s) filled, 14/14 meaning classes preserved",
+ "headline": "0 of 2 in-scope segments polished (0 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
+ "status_reason": "complete: all 2 in-scope segments reviewed, no unresolved fail, 1 contract field(s) filled, 17/17 meaning classes preserved",
  "润色全文": "本文研究了氧空位对电导率的影响。结果表明，电导率提高了约25%。",
  "integrity": {
   "verdict": "preserved",
-  "classes_checked": 14,
-  "classes_unchanged": 14,
+  "classes_checked": 17,
+  "classes_unchanged": 17,
   "classes": {
    "numbers_and_units": {
     "verdict": "preserved",
@@ -88,6 +88,24 @@
     "accepted": 0
    },
    "direction_of_change": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "contrast_terms": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "entity_identifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "sentence_deleted": {
     "verdict": "preserved",
     "fails": 0,
     "warns": 0,
@@ -178,7 +196,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:02:32.965673+00:00",
+  "built_at": "2026-11-30T11:26:40.100076+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

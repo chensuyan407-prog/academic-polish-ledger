@@ -21,7 +21,7 @@
    "path": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\docx_io\\input\\draft.docx",
    "fmt": "docx",
    "text": "Introduction\n\nThe method have been used widely. It's simple.",
-   "sha256": "f5804f11d4cbfe32b2961f9c83abd7d5231d1d2e2c8ae6abd6b852fab86f7bac",
+   "sha256": "a6964ba3cfd3d3f03304a1af45f1e811364a86db9497f34f8338092bf58f937a",
    "read_info": {
     "encoding": "docx-xml",
     "repairs": [
@@ -94,5 +94,5 @@
  "termbase_path": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\docx_io\\work\\termbase.json",
  "out": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\docx_io\\output",
  "work": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\docx_io\\work",
- "init_at": "2026-11-30T11:02:34.712093+00:00"
+ "init_at": "2026-11-30T11:26:41.772652+00:00"
 }

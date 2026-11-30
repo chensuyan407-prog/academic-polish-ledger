@@ -100,6 +100,9 @@ def main():
         ("candidate finder recall on planted language errors (held-out, after fix)", ho["candidate_finder_recall"], 1.0, 0.3,
          f"{ho['planted_language_errors']} planted errors; at freeze {hf['candidate_finder_recall']:.3f}"),
         ("robustness checks passed", sum(rob.values()) / len(rob), 1.0, 0.0, ", ".join(rob)),
+        ("meaning-check probes behaving as expected (author-written)", (m.get("semantic_probes") or {}).get("ratio") or 0.0, 1.0, 0.1,
+         f"{(m.get('semantic_probes') or {}).get('passed')}/{(m.get('semantic_probes') or {}).get('total')} probes: damage must fail, "
+         "benign copy-edits must not, and a non-waivable code must survive an accept reason"),
     ]
     char = {"deviations_from_paper": [{"target": t, "metric": "absolute_error", "actual_value": round(a, 4), "reference_value": ref,
                                        "score": round(max(0.0, 1 - abs(a - ref) / tol), 4) if tol else (1.0 if abs(a - ref) < 1e-9 else 0.0),

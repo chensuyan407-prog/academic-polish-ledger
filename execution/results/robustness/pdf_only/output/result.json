@@ -1,13 +1,13 @@
 {
  "case_id": "pdf",
  "status": "success",
- "headline": "0 of 1 in-scope segments polished (0 sentences changed); 14/14 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
- "status_reason": "complete: all 1 in-scope segments reviewed, no unresolved fail, 1 contract field(s) filled, 14/14 meaning classes preserved",
+ "headline": "0 of 1 in-scope segments polished (0 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
+ "status_reason": "complete: all 1 in-scope segments reviewed, no unresolved fail, 1 contract field(s) filled, 17/17 meaning classes preserved",
  "polished_text": "The samples was heated to 500 K for 2 h.",
  "integrity": {
   "verdict": "preserved",
-  "classes_checked": 14,
-  "classes_unchanged": 14,
+  "classes_checked": 17,
+  "classes_unchanged": 17,
   "classes": {
    "numbers_and_units": {
     "verdict": "preserved",
@@ -92,6 +92,24 @@
     "fails": 0,
     "warns": 0,
     "accepted": 0
+   },
+   "contrast_terms": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "entity_identifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "sentence_deleted": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
    }
   },
   "segments_checked": 1,
@@ -145,7 +163,7 @@
   {
    "name": "draft.pdf",
    "role": "manuscript",
-   "sha256": "a08f6a5f1027cbffbeb2537a858a10299765cdd4d81ea6f7db42c8f2da13f970",
+   "sha256": "9e4f7161dc0005ad7fbaa98548fc89a2c2bf73ae89a11d1ff9526219ac9da8b5",
    "fmt": "pdf",
    "read_info": {
     "pages": 1,
@@ -185,7 +203,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:02:35.422340+00:00",
+  "built_at": "2026-11-30T11:26:42.411123+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

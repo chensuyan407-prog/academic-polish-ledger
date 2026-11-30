@@ -1,8 +1,8 @@
 {
  "case_id": "docx",
  "status": "success",
- "headline": "2 of 3 in-scope segments polished (2 sentences changed); 14/14 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
- "status_reason": "complete: all 3 in-scope segments reviewed, no unresolved fail, 2 contract field(s) filled, 14/14 meaning classes preserved",
+ "headline": "2 of 3 in-scope segments polished (2 sentences changed); 17/17 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
+ "status_reason": "complete: all 3 in-scope segments reviewed, no unresolved fail, 2 contract field(s) filled, 17/17 meaning classes preserved",
  "polished_text": "Introduction\n\nThe method has been used widely. It is simple.",
  "change_log": [
   {
@@ -38,8 +38,8 @@
  ],
  "integrity": {
   "verdict": "preserved",
-  "classes_checked": 14,
-  "classes_unchanged": 14,
+  "classes_checked": 17,
+  "classes_unchanged": 17,
   "classes": {
    "numbers_and_units": {
     "verdict": "preserved",
@@ -124,6 +124,24 @@
     "fails": 0,
     "warns": 0,
     "accepted": 0
+   },
+   "contrast_terms": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "entity_identifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "sentence_deleted": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
    }
   },
   "segments_checked": 2,
@@ -183,7 +201,7 @@
   {
    "name": "draft.docx",
    "role": "manuscript",
-   "sha256": "f5804f11d4cbfe32b2961f9c83abd7d5231d1d2e2c8ae6abd6b852fab86f7bac",
+   "sha256": "a6964ba3cfd3d3f03304a1af45f1e811364a86db9497f34f8338092bf58f937a",
    "fmt": "docx",
    "read_info": {
     "encoding": "docx-xml",
@@ -221,7 +239,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:02:34.911821+00:00",
+  "built_at": "2026-11-30T11:26:41.955345+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

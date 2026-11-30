@@ -1,8 +1,8 @@
 {
  "case_id": "dev-en-perovskite",
  "status": "success",
- "headline": "10 of 13 in-scope segments polished (10 sentences changed); 13/14 meaning classes preserved, 0 unresolved fail(s), 1 accepted override(s); status success",
- "status_reason": "complete: all 13 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 13/14 meaning classes preserved",
+ "headline": "10 of 13 in-scope segments polished (10 sentences changed); 16/17 meaning classes preserved, 0 unresolved fail(s), 1 accepted override(s); status success",
+ "status_reason": "complete: all 13 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 16/17 meaning classes preserved",
  "polished_text": "# Abstract\n\nPerovskite solar cells (PSCs) have attracted increasing attention as a renewable energy technology. However, the long-term stability of PSCs is still limited by moisture and heat. In this work, we report a fluorinated hole transport layer that may suppress ion migration at the interface. The champion device reaches a power conversion efficiency (PCE) of 23.4% and retains about 90% of its initial PCE after 1000 h at 85 °C (Fig. 3b). These results suggest that interfacial fluorination is a promising strategy for stable devices [4, 7].\n\n# Introduction\n\nPerovskite solar cells have shown considerable progress in the past decade [1-3]. Their efficiencies increased from 3.8% to above 26% [2]. However, degradation under operating conditions does not yet allow commercial application. Several studies have attributed the degradation to the migration of iodide ions, which is accelerated when the temperature exceeds 60 °C [5]. An HTL with low ion permeability could therefore extend the device lifetime if its energy level is matched to that of the perovskite. Here, we design a fluorinated polymer and investigate its effect on the stability of PSCs (Table 1).\n",
  "change_log": [
   {
@@ -290,8 +290,8 @@
  ],
  "integrity": {
   "verdict": "preserved",
-  "classes_checked": 14,
-  "classes_unchanged": 13,
+  "classes_checked": 17,
+  "classes_unchanged": 16,
   "classes": {
    "numbers_and_units": {
     "verdict": "preserved",
@@ -372,6 +372,24 @@
     "accepted": 0
    },
    "direction_of_change": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "contrast_terms": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "entity_identifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "sentence_deleted": {
     "verdict": "preserved",
     "fails": 0,
     "warns": 0,
@@ -504,7 +522,7 @@
   "version": "0.2.0"
  },
  "run": {
-  "built_at": "2026-11-30T11:02:35.787398+00:00",
+  "built_at": "2026-11-30T11:26:42.732615+00:00",
   "edit_files": [
    "chunk_01.json"
   ],

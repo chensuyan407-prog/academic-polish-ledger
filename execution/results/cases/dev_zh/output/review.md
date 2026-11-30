@@ -1,6 +1,6 @@
 # Review - dev-zh-thesis
 
-- status: **success** — complete: all 7 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 11/14 meaning classes preserved
+- status: **success** — complete: all 7 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 14/17 meaning classes preserved
 - mode: polish; genre: thesis
 - segments in scope: 7; edited: 6; not reviewed: 0
 - change types: {'grammar': 1, 'terminology': 3, 'concision': 5, 'register': 3, 'punctuation': 1}

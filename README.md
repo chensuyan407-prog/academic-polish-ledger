@@ -34,16 +34,35 @@ python src/reproduce.py        # optional: pip install pymupdf (only the PDF rob
 
 Defects are bad edits disguised with plausible change records (so "undocumented change" alone cannot catch them).
 A record-coverage-only check catches 3/42 and 1/18. 8 of 37 clean gold edits needed an explicit `accept` with a reason
-(intended weakening of absolute wording etc.). Robustness: 13/13 checks pass. The held-out set is no longer clean after
-the fix; both numbers are kept. Details and limits: `submission/README.md`.
+(intended weakening of absolute wording etc.). Robustness: 13/13 checks pass. Meaning probes
+(`tests/semantic_probes.py`): 33/33 - 24 meaning-changing edits must fail, 7 benign copy-edits must not, 2 non-waivable
+codes must survive an `accept` reason. The held-out set is no longer clean after the fix; both numbers are kept.
+Details and limits: `submission/README.md`.
+
+## What changed in 0.2.1 (all re-verified by `src/reproduce.py`; the numbers above are unchanged)
+
+- **New meaning checks.** `I15` an opposite pair traded one for the other (control/treatment, in vitro/in vivo,
+  before/after, toxic/safe, male/female, 对照/治疗 ...), `I16` an entity identifier swapped (gene, compound, sample,
+  acronym; plural and hyphen normalised), `I17` the whole sentence deleted, and a comparison-operator check under `I01`
+  (`p<0.05` -> `p>0.05`). `I01 I02 I04 I16 R01 R02` are non-waivable: an `accept` reason cannot paper over them.
+  `I13` (a dropped condition) stays a fail in translation mode too.
+- **Formatting is not a content change.** `10-nm` / `10nm` / `10 nm` compare equal, and a bare subscript run
+  (`CO2` -> `CO$_2$`) is notation, not a math edit - both were false failures, and both sat in the non-waivable set,
+  which made a legitimate polish unrecoverable (`status` stuck at `partial`).
+- **Fewer spurious flags.** The promotional lexicon no longer fires on a plain "best fit"; `integrity` now covers
+  `contrast_terms`, `entity_identifiers` and `sentence_deleted`.
+- **The probes are evidence, not a side file.** `tests/semantic_probes.py` (24 damage probes that must fail, 7 benign
+  copy-edits that must not, 2 accept reasons that must be refused) now runs inside `tests/run_eval.py`, and its result is
+  recorded in `metrics.json` / `characterization.json`: 33/33.
+- **Bookkeeping partials explain themselves.** When every chunk file has edits but none carries `status: "done"`, the
+  build says so instead of only reporting `partial`.
 
 ## What changed in 0.2.0 (all re-verified by `src/reproduce.py`; the numbers above are unchanged)
 
 - **No self-inflicted `partial`.** A contract field whose name the scripts do not recognise is filled with the deliverable
-  plus a recap instead of `null`, and it no longer downgrades the status; a chunk edit file without a `status` key counts
-  as reviewed, and `ap_build.py --reviewed-all` lets the editor declare a complete review at the end (recorded in
-  `uncertainty`). `ap_init.py` already writes the original text into the text field, so an interrupted run returns a
-  deliverable, not an empty field.
+  plus a recap instead of `null`, and it no longer downgrades the status; `ap_build.py --reviewed-all` lets the editor
+  declare a complete review at the end (recorded in `uncertainty`). `ap_init.py` already writes the original text into the
+  text field, so an interrupted run returns a deliverable, not an empty field.
 - **The conclusion comes first.** `result.json` now starts with `case_id`, `status`, `headline`, `status_reason` and the
   contract fields, followed by `integrity` (one preservation verdict per meaning class: numbers/units, citations,
   figure-table-section refs, math, hedge strength, boosters, approximators, significance, novelty/promotional, negation,

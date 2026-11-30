@@ -3,7 +3,7 @@ name: academic-polish-ledger
 description: Minimal-edit academic language polishing (English and Chinese, plus zh<->en translation) that returns the full polished text in its original format (txt, Markdown, LaTeX, DOCX) with a sentence-by-sentence change ledger (original, revised, from -> to, type, reason) and a per-class integrity report showing that no number, unit, citation, Fig./Table/Eq. reference, hedge, quantifier, condition or cause/association wording moved. Use for polish, copy-edit, proofread, 润色, 修改语病, 统一术语, 去口语化, 学术语气调整, or translation of a manuscript, abstract, thesis chapter, grant proposal or reviewer response. Not for content questions, summaries, literature search or writing new text.
 ---
 
-# academic-polish-ledger (v0.2.0)
+# academic-polish-ledger (v0.2.1)
 
 You decide how each sentence should read. Five standard-library Python scripts keep the text in its format, record every
 change and prove that no fact or claim strength moved. Python 3.8+ (PyMuPDF only for PDF input).
@@ -72,7 +72,8 @@ line and answer directly. Sections named in the task are the only ones in scope;
   plurals, dangling modifiers, punctuation, 主语缺失, 搭配不当, 两面对一面, 中英文标点混用. Restructure only when the sentence
   is ungrammatical or unreadable, labelled `restructure` / `sentence-split`.
 - **Never move a fact.** Numbers, units, ranges, CIs, p values, sample sizes, citation numbers/keys, Fig./Table/Eq.
-  numbers, math, gene/chemical names stay exactly. Number formatting (1,248 -> 1248, 10nm -> 10 nm) is allowed.
+  numbers, math, gene/chemical names stay exactly. Formatting is free because the checks ignore it: 1,248 -> 1248,
+  10nm / 10-nm -> 10 nm, and notation such as CO2 -> CO$_2$ (a bare subscript is not a content change).
 - **Keep claim strength.** No hedge dropped or swapped (may/might/suggest/表明/可能/有望/拟/以期), no booster added (clearly,
   demonstrate, 证明, 完全, 彻底), approximators kept (about, ~, 约, 以上), also significance words, negation and its scope,
   quantifiers (all/most/some/only), conditions (if, under ..., after adjusting for, 当…时, 在…下), association vs causation
@@ -94,7 +95,10 @@ Per sentence, original vs revised: I01 numbers/units · I02 citation markers (in
 refs (incl. `\ref`) · I04 math/LaTeX/URL · I05 hedge removed or strengthened (fail) / added (warn) · I06 booster added
 (fail) / removed (warn) · I07 approximator or bound · I08 significance wording · I09 novelty or promotional wording added
 (fail) / removed (warn) · I10 negation count · I11 quantifier class · I12 causal wording introduced / association turned
-into an effect verb · I13 condition dropped (fail) / added (warn) · I14 direction flipped.
+into an effect verb · I13 condition dropped (fail, also in translation) / added (warn) · I14 direction flipped ·
+I15 contrast term swapped (control/treatment, in vitro/in vivo, before/after, toxic/safe, ...) · I16 identifier swapped
+(gene, compound, sample name) · I17 whole sentence deleted.
+**Not waivable by `accept`**: I01, I02, I04, I16, R01, R02. A flag on these means the sentence or the record is wrong; fix it.
 Records: R01 record not verifiable / no type or reason · R02 change without a record · R03 heavy rewrite (>55 % tokens)
 without a restructure type · R04 residual style problem · R05 record without effect / unknown type.
 Document: D01 termbase variant used (given termbase: fail; agent terms: warn) · D02 source term not rendered with its target

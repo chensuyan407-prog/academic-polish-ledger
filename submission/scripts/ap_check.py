@@ -6,7 +6,9 @@ Per sentence (original vs revised):
   I05 hedge strength    I06 boosters added     I07 approximators (about, ~, 约)              I08 significance wording
   I09 novelty/promotional wording               I10 negation   I11 quantifiers (all/most/some/only)
   I12 causal vs correlational wording            I13 conditions (if, under ... conditions, 在…条件下)
-  I14 direction words (increase/decrease)
+  I14 direction words (increase/decrease)   I15 contrast/opposite pair swapped (control/treatment, before/after, toxic/safe)
+  I16 entity identifier swapped (gene, compound, sample)   I17 the whole sentence was deleted
+Non-waivable by an accept reason: I01 I02 I04 I16 R01 R02 - the sentence or the record itself must be fixed.
 Change records:
   R01 record not verifiable (from/to not found, no reason)   R02 change in the text without a record
   R03 heavy rewrite (minimal-edit principle)                 R04 residual style problem still present
@@ -159,8 +161,10 @@ def check_pair(orig, rev, mode="polish", records=None, accept=None, genre=None, 
             sev = WARN
         f.append({"code": code, "severity": sev, "detail": detail})
 
-    # I01 numbers
-    na, nb = numbers(orig), numbers(rev)
+    # I01 numbers. A hyphen or a space before a unit is formatting, not a unit change, and SKILL.md allows it
+    # (10nm -> 10 nm, 10-nm -> 10 nm), so normalise it away before the comparison.
+    unit_fmt = lambda t: re.sub(r"(\d)\s*-\s*(?=[A-Za-z\u00b5\u00b0%])", r"\1 ", t)  # noqa: E731
+    na, nb = numbers(unit_fmt(orig)), numbers(unit_fmt(rev))
     va, vb = [n[0] for n in na], [n[0] for n in nb]
     lost, new = _diff_ms(va, vb)
     if lost or new:
@@ -172,6 +176,9 @@ def check_pair(orig, rev, mode="polish", records=None, accept=None, genre=None, 
             l2, n2 = sorted((ua - ub).elements(), key=str), sorted((ub - ua).elements(), key=str)
             if any(u for _, u in l2 + n2):
                 add("I01", FAIL, f"unit changed: {l2} -> {n2}")
+    # I17 a deleted sentence takes its claims, data and citations with it; waivable only with a reason
+    if orig.strip() and not rev.strip():
+        add("I17", FAIL, "the whole sentence was deleted: its claims, data and citations are no longer in the text")
     # I01 comparison operators: p<0.05 -> p>0.05 keeps every number but reverses the claim
     cmp_a = Counter(re.findall(r"([<>≤≥])\s*(?=[-−+]?\d)", _visible(orig)))
     cmp_b = Counter(re.findall(r"([<>≤≥])\s*(?=[-−+]?\d)", _visible(rev)))
@@ -205,8 +212,10 @@ def check_pair(orig, rev, mode="polish", records=None, accept=None, genre=None, 
     if lost or new:
         add("I03", FAIL, f"figure/table/equation references changed: missing {lost}, added {new}")
     # I04 math / latex
-    ma = pa.get("math", []) + pa.get("latex_cmd", []) + pa.get("url", [])
-    mb = pb.get("math", []) + pb.get("latex_cmd", []) + pb.get("url", [])
+    # A bare subscript/superscript run ($_2$) is notation, not content: CO2 and CO$_2$ name the same compound.
+    notation = re.compile(r"^\$?[_^](?:\{[^$]*\}|[A-Za-z0-9])\$?$")
+    ma = [t for t in pa.get("math", []) + pa.get("latex_cmd", []) + pa.get("url", []) if not notation.match(t)]
+    mb = [t for t in pb.get("math", []) + pb.get("latex_cmd", []) + pb.get("url", []) if not notation.match(t)]
     lost, new = _diff_ms(ma, mb)
     if lost or new:
         add("I04", FAIL, f"math/LaTeX/URL tokens changed: missing {lost}, added {new}")

@@ -1,6 +1,6 @@
 # Review - dev-grant-zh2en
 
-- status: **success** — complete: all 5 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 12/14 meaning classes preserved
+- status: **success** — complete: all 5 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 15/17 meaning classes preserved
 - mode: translate_zh_en; genre: grant
 - segments in scope: 5; edited: 5; not reviewed: 0
 - change types: {'translation': 5}

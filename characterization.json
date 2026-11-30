@@ -99,6 +99,16 @@
    "explanation": "missing_case_json, empty_manuscript, mojibake_repair, gb18030_input, termbase_conflict, long_input, broken_edits_json, unknown_sid, mixed_japanese, docx_io, pdf_only_input, deterministic_rebuild, audit_full_rewrite",
    "evidence_artifact": "metrics",
    "tolerance": 0.0
+  },
+  {
+   "target": "meaning-check probes behaving as expected (author-written)",
+   "metric": "absolute_error",
+   "actual_value": 1.0,
+   "reference_value": 1.0,
+   "score": 1.0,
+   "explanation": "33/33 probes: damage must fail, benign copy-edits must not, and a non-waivable code must survive an accept reason",
+   "evidence_artifact": "metrics",
+   "tolerance": 0.1
   }
  ],
  "notes": "Self-evaluation on author-written cases with author gold edits and planted defects; the platform's three fixed cases and any model run are not part of it. Scores use the protocol's absolute_error formula max(0, 1 - deviation/tolerance) against the ideal value 1.0."

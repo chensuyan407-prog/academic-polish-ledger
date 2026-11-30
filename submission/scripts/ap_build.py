@@ -61,7 +61,8 @@ INTEGRITY_CLASSES = [("I01", "numbers_and_units"), ("I02", "citation_markers"), 
                      ("I04", "math_latex_urls"), ("I05", "hedge_strength"), ("I06", "boosters"), ("I07", "approximators"),
                      ("I08", "significance_wording"), ("I09", "novelty_and_promotional_wording"), ("I10", "negation"),
                      ("I11", "quantifiers"), ("I11u", "quantifiers"), ("I12", "causal_vs_correlational"),
-                     ("I13", "conditions"), ("I14", "direction_of_change")]
+                     ("I13", "conditions"), ("I14", "direction_of_change"), ("I15", "contrast_terms"),
+                     ("I16", "entity_identifiers"), ("I17", "sentence_deleted")]
 
 
 def field_kind(name, desc=""):
@@ -74,6 +75,17 @@ def field_kind(name, desc=""):
         if re.search(pat, s):
             return kind
     return None
+
+
+def _chunk_files(work):
+    """The chunk edit files as loaded, for the review-completeness hint."""
+    out = []
+    for name in sorted(glob.glob(os.path.join(work, "edits", "*.json"))):
+        try:
+            out.append(load_json(name) or {})
+        except Exception:  # noqa: BLE001 - an unreadable file is reported elsewhere
+            out.append({})
+    return out
 
 
 def load_edits(work, chunks=None):
@@ -104,9 +116,9 @@ def load_edits(work, chunks=None):
         if d.get("mode"):
             bundle["mode"] = d["mode"]
         st_d = str(d.get("status") or "").strip().lower()
-        # "done" declares the chunk reviewed; a file with no status key is treated the same way (the agent that wrote
-        # it reviewed that chunk), while the "todo" template written by ap_init.py still counts as unreviewed.
-        if st_d in ("done", "reviewed", "complete", "completed") or st_d == "":
+        # Only an explicit "done" declares a chunk reviewed. A file with no status key (or still "todo") does not: an
+        # unread chunk must not turn into a passing review just because its edit file lacks the key.
+        if st_d in ("done", "reviewed", "complete", "completed"):
             bundle["reviewed"].update(d.get("sids") or chunk_sids.get(d.get("chunk"), []))
         bundle["reviewed"].update(d.get("reviewed") or [])
         for e in d.get("edits", []) or []:
@@ -472,6 +484,9 @@ def main():
         if f["code"] == "D03" and f["severity"] == INFO:
             confirm.append({"issue": f["detail"], "source": "D03"})
     uncertainty = problems + [f"{len(not_reviewed)} in-scope segments were not reviewed: {not_reviewed[:30]}"] * bool(not_reviewed) + E["notes"]
+    if not_reviewed and report_units and all(str(x.get("status") or "").strip().lower() != "done" for x in _chunk_files(a.work)):
+        uncertainty.append("every chunk file has edits but none is marked \"status\": \"done\", so the sentences you did not "
+                           "change count as unreviewed: set the status, or rerun this build with --reviewed-all if you read them")
     if a.reviewed_all:
         uncertainty.append("the editor declared the review complete at the final build (--reviewed-all): every chunk file was read, "
                            "so the segments without an explicit per-sentence decision were kept on purpose")
