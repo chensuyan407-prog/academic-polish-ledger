@@ -232,7 +232,7 @@ EN_NUMWORDS = {"zero": 0, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, 
                "half": 0.5, "double": 2, "twice": 2, "triple": 3, "thrice": 3, "dozen": 12}
 ZH_DIGIT = {"二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "百": 100, "千": 1000, "半": 0.5}
 ZH_CLASSIFIER = "个种组次项名例只篇类倍批天周年月份位台套层株轮步阶"
-NUM_RE = re.compile(r"(?<![A-Za-z0-9_.])[-−–+±]?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d])|(?<![A-Za-z0-9_.])[-−+±]?\d+(?:\.\d+)?(?:\s*[×x]\s*10\s*\^?\s*\{?[-−]?\d+\}?|[eE][-+]?\d+)?")
+NUM_RE = re.compile(r"(?<![A-Za-z0-9_.])(?<![A-Za-z]-)[-−–+±]?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d])|(?<![A-Za-z0-9_.])(?<![A-Za-z]-)[-−+±]?\d+(?:\.\d+)?(?:\s*[×x]\s*10\s*\^?\s*\{?[-−]?\d+\}?|[eE][-+]?\d+)?")  # IL-6, COVID-19: the digit is part of a name
 UNIT_RE = re.compile(r"\s?(%|‰|°C|°|℃|K(?![A-Za-z])|nm(?![A-Za-z])|µm(?![A-Za-z])|μm(?![A-Za-z])|mm(?![A-Za-z])|cm(?![A-Za-z])|m(?![A-Za-z])|km(?![A-Za-z])|mg(?![A-Za-z])|g(?![A-Za-z])|kg(?![A-Za-z])|µg(?![A-Za-z])|μg(?![A-Za-z])|ng(?![A-Za-z])|mL(?![A-Za-z])|ml(?![A-Za-z])|L(?![A-Za-z])|µL(?![A-Za-z])|μL(?![A-Za-z])|mM(?![A-Za-z])|µM(?![A-Za-z])|μM(?![A-Za-z])|nM(?![A-Za-z])|M(?![A-Za-z])|mol(?![A-Za-z])|eV(?![A-Za-z])|meV(?![A-Za-z])|keV(?![A-Za-z])|MeV(?![A-Za-z])|Hz(?![A-Za-z])|kHz(?![A-Za-z])|MHz(?![A-Za-z])|GHz(?![A-Za-z])|THz(?![A-Za-z])|Pa(?![A-Za-z])|kPa(?![A-Za-z])|MPa(?![A-Za-z])|GPa(?![A-Za-z])|V(?![A-Za-z])|mV(?![A-Za-z])|A(?![A-Za-z])|mA(?![A-Za-z])|W(?![A-Za-z])|mW(?![A-Za-z])|kW(?![A-Za-z])|J(?![A-Za-z])|kJ(?![A-Za-z])|s(?![A-Za-z])|ms(?![A-Za-z])|min(?![A-Za-z])|h(?![A-Za-z])|d(?![A-Za-z])|days?(?![A-Za-z])|weeks?(?![A-Za-z])|months?(?![A-Za-z])|years?(?![A-Za-z])|fold(?![A-Za-z])|times(?![A-Za-z])|倍|个|例|名|天|小时|分钟|年|月)")
 
 
@@ -442,7 +442,9 @@ def lexicon():
             en = [p for p in d.get("en", [])]
             zh = [p for p in d.get("zh", [])]
             ent = {"level": d.get("level")}
-            ent["en"] = re.compile(r"(?<![\w-])(?:" + "|".join(sorted(en, key=len, reverse=True)) + r")(?![\w-])", re.I) if en else None
+            # a trailing boundary only after a word-ending pattern: 'p\s*[<>=]' must match both 'p<0.05' and 'p < 0.05'
+            alts = [f"(?:{p})" + ("" if re.search(r"[\]\[)<>=≤≥.]$", p) else r"(?![\w-])") for p in sorted(en, key=len, reverse=True)]
+            ent["en"] = re.compile(r"(?<![\w-])(?:" + "|".join(alts) + r")", re.I) if en else None
             ent["zh"] = re.compile("(?:" + "|".join(sorted(zh, key=len, reverse=True)) + ")") if zh else None
             ent["ex_en"] = re.compile(r"(?<![\w-])(?:" + "|".join(d["exclude_en"]) + r")(?![\w-])", re.I) if d.get("exclude_en") else None
             ent["ex_zh"] = re.compile("(?:" + "|".join(d["exclude_zh"]) + ")") if d.get("exclude_zh") else None

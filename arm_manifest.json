@@ -16,8 +16,8 @@
  "execution": {
   "log_path": "execution/run.log",
   "exit_code": 0,
-  "ran_at": "2026-11-30T11:00:56.982268Z",
-  "wall_time_s": 15.51,
+  "ran_at": "2026-11-30T11:02:04.368467Z",
+  "wall_time_s": 15.77,
   "ran_by": "agent",
   "artifacts": [
    {
@@ -25,7 +25,7 @@
     "path": "execution/results/metrics.json",
     "type": "metric",
     "format": "json",
-    "checksum_sha256": "5990a1745e2baac31dc3664a3b7b8c782508d59816a093dc330d2bd9148acca3"
+    "checksum_sha256": "fce9443bb51eedcf9da5e3f46391b5a33baa62ccfe5f05cddcd1207ff142d7a8"
    },
    {
     "id": "eval_rows",
@@ -53,14 +53,14 @@
     "path": "execution/results/commands.json",
     "type": "log",
     "format": "json",
-    "checksum_sha256": "b63d3f2258abb8dea1bc8d72e9744e7f62efe6e1992c7a8808318091e7d9030d"
+    "checksum_sha256": "01e6110157f158607b7f0c39edd0648170f10b3ce9729316d3140c78a68c31df"
    },
    {
     "id": "dev_en_result",
     "path": "execution/results/cases/dev_en/output/result.json",
     "type": "data",
     "format": "json",
-    "checksum_sha256": "8aff0af606df84853bb3dcee07341595e4a362423ad76826f7ef192068fd4d76"
+    "checksum_sha256": "df3e332e910aea0d33eae61750abe6d87b59f0715c7becfaa36c46014197199f"
    },
    {
     "id": "dev_en_polished",
@@ -88,7 +88,7 @@
     "path": "execution/results/cases/dev_zh/output/result.json",
     "type": "data",
     "format": "json",
-    "checksum_sha256": "135f15b0dd0ff937aff11d5c5a4acbd6bc61da591f80b57d1ad41dd80fb5d363"
+    "checksum_sha256": "a0a6cfa43e7518a3a0cfdecdfdeb9a5ec9072dc26dadc221a1f1d3a5210ce034"
    },
    {
     "id": "dev_zh_polished",
@@ -116,7 +116,7 @@
     "path": "execution/results/cases/dev_tex/output/result.json",
     "type": "data",
     "format": "json",
-    "checksum_sha256": "c7773fa756c28cfd8513b55046b34437e9d86a221ac0a0ea94433649e563f6fb"
+    "checksum_sha256": "6f7e839aab6c7b6fb4c3541c1e321dc942926e78f174e7b591a0ea3a09894e48"
    },
    {
     "id": "dev_tex_polished",
@@ -144,7 +144,7 @@
     "path": "execution/results/cases/dev_grant/output/result.json",
     "type": "data",
     "format": "json",
-    "checksum_sha256": "2240dd909a44321a416a5fda1db0323dec71df2c2db918732ccf96b698080b6d"
+    "checksum_sha256": "c8c0c4ef0fdf9f348728d2e2c21072b1d38e09c58ddabbb58edd01e7d6b7b29d"
    },
    {
     "id": "dev_grant_polished",
@@ -172,7 +172,7 @@
     "path": "execution/results/cases/ho_bio/output/result.json",
     "type": "data",
     "format": "json",
-    "checksum_sha256": "e10eb274ef8d1c9e517be764eb479bde7fc744a43aa986128a554977353ce71e"
+    "checksum_sha256": "9f84b5318f9c6e2f5e469741ef772756bf81029aae51e0513e7609b2a7017f26"
    },
    {
     "id": "ho_bio_polished",
@@ -200,7 +200,7 @@
     "path": "execution/results/cases/ho_grant_zh/output/result.json",
     "type": "data",
     "format": "json",
-    "checksum_sha256": "05dcba6a94abc79c85304223756e2deb9ec804d68f18213d5d7f2f66190d986c"
+    "checksum_sha256": "785a385d2e7eb78b6dcaa504b546fef33a67bf2e3435fc88cf28acb671ec0140"
    },
    {
     "id": "ho_grant_zh_polished",

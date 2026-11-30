@@ -9,7 +9,7 @@ Keep: numbers/units, citation markers, Fig./Table/Eq. references, math, hedges, 
     keep: nums 75; citation [3]; hedge:moderate=表明; approximator=左右; q:exclusive=仅
 
 [p1.s3] 申请人团队在前期工作中发现，引入适量的硫掺杂可以将可逆容量提高到约320 mAh g-1（图1）。
-    keep: nums 320 1; xref 图1; approximator=约
+    keep: nums 320; xref 图1; approximator=约
 
 [p1.s4] 然而，掺杂对首次库伦效率的影响尚不清楚。
     keep: negation=不

@@ -1,4 +1,4 @@
-# reproduce.py run at 2026-11-30T11:00:56.977520Z
+# reproduce.py run at 2026-11-30T11:02:04.362758Z
 $ python tests/run_eval.py --set all
 {
  "dev": {
@@ -105,7 +105,7 @@ $ python tests/run_eval.py --set all
  "deterministic_rebuild": true,
  "audit_full_rewrite": true
 }
-wall 15.37
+wall 15.65
 
 
 [exit 0]
@@ -124,7 +124,7 @@ $ python submission\scripts\ap_init.py --case tests\cases\dev_en\input\case.json
 <= 30 segments -> C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_en\work\chunks
 next: read C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_en\work\chunks\chunk_01.md, write edits into C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_en\work\edits/chunk_NN.json, then run ap_build.py --work C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_en\work --out C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_en\output
 
-[exit 0, 0.161 s]
+[exit 0, 0.166 s]
 
 $ python submission\scripts\ap_build.py --work execution\results\cases\dev_en\work --out execution\results\cases\dev_en\output
 status: success - complete: all 13 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 13/14 meaning classes preserved
@@ -132,13 +132,13 @@ units: 10 edited / 13 in scope; verdicts {'pass': 10}; flags {'accepted': 1, 'wa
 warn [doc] D03: termbase abbreviation HTL used but never defined as 'hole transport layer (HTL)'
 outputs: C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_en\output (10 files)
 
-[exit 0, 0.155 s]
+[exit 0, 0.17 s]
 
 $ python submission\scripts\ap_init.py --case tests\cases\dev_grant\input\case.json --out execution\results\cases\dev_grant\output --work execution\results\cases\dev_grant\work
 -> C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_grant\work\chunks
 next: read C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_grant\work\chunks\chunk_01.md, write edits into C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_grant\work\edits/chunk_NN.json, then run ap_build.py --work C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_grant\work --out C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_grant\output
 
-[exit 0, 0.14 s]
+[exit 0, 0.142 s]
 
 $ python submission\scripts\ap_build.py --work execution\results\cases\dev_grant\work --out execution\results\cases\dev_grant\output
 status: success - complete: all 5 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 12/14 meaning classes preserved
@@ -146,7 +146,7 @@ units: 5 edited / 5 in scope; verdicts {'pass': 4, 'warn': 1}; flags {'accepted'
 warn [p1.s5] I05: hedge level changed across languages (1 -> 2): ['有望'] -> ['is expected to']
 outputs: C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_grant\output (13 files)
 
-[exit 0, 0.157 s]
+[exit 0, 0.153 s]
 
 $ python submission\scripts\ap_init.py --case tests\cases\dev_tex\input\case.json --out execution\results\cases\dev_tex\output --work execution\results\cases\dev_tex\work
  segments -> C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_tex\work\chunks
@@ -159,34 +159,34 @@ status: success - complete: all 7 in-scope segments reviewed, no unresolved fail
 units: 6 edited / 7 in scope; verdicts {'pass': 6}; flags {'info': 1}
 outputs: C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_tex\output (11 files)
 
-[exit 0, 0.139 s]
+[exit 0, 0.165 s]
 
 $ python submission\scripts\ap_init.py --case tests\cases\dev_zh\input\case.json --out execution\results\cases\dev_zh\output --work execution\results\cases\dev_zh\work
 <= 30 segments -> C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_zh\work\chunks
 next: read C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_zh\work\chunks\chunk_01.md, write edits into C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_zh\work\edits/chunk_NN.json, then run ap_build.py --work C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_zh\work --out C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_zh\output
 
-[exit 0, 0.133 s]
+[exit 0, 0.137 s]
 
 $ python submission\scripts\ap_build.py --work execution\results\cases\dev_zh\work --out execution\results\cases\dev_zh\output
 status: success - complete: all 7 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 11/14 meaning classes preserved
 units: 6 edited / 7 in scope; verdicts {'pass': 6}; flags {'accepted': 3}
 outputs: C:\Users\12117\Desktop\bohrium-pdf-evidence-reader\polish\execution\results\cases\dev_zh\output (11 files)
 
-[exit 0, 0.146 s]
+[exit 0, 0.152 s]
 
 $ python submission\scripts\ap_build.py --work execution\results\_mut_tmp\work --out execution\results\_mut_tmp\output --quiet
 
-[exit 1, 0.159 s]
+[exit 1, 0.17 s]
 
 $ python submission\scripts\ap_build.py --work execution\results\_mut_tmp\work --out execution\results\_mut_tmp\output --quiet
 
-[exit 1, 0.167 s]
+[exit 1, 0.163 s]
 
 $ python submission\scripts\ap_build.py --work execution\results\_mut_tmp\work --out execution\results\_mut_tmp\output --quiet
 
-[exit 1, 0.155 s]
+[exit 1, 0.154 s]
 
 $ python submission\scripts\ap_build.py --work execution\results\_mut_tmp\work --out execution\results\_mut_tmp\output --quiet
 
-[exit 1, 0.15 s]
+[exit 1, 0.168 s]
 

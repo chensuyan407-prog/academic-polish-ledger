@@ -120,7 +120,9 @@ def _visible(text):
 def _identifiers(text):
     """Gene, compound, sample and acronym tokens, normalised: hyphens dropped, upper-cased, plural -S removed."""
     out = []
-    for m in ID_RE.finditer(_visible(text)):
+    # CO$_2$ and CO2 name the same compound: read the math-mode subscript as its characters
+    plain = re.sub(r"\$([^$]*)\$", lambda m: re.sub(r"[^A-Za-z0-9]", "", m.group(1)), text)
+    for m in ID_RE.finditer(_visible(plain)):
         t = m.group(0).replace("-", "")
         if len(t) > 3 and t.endswith("s") and t[:-1].upper() == t[:-1]:
             t = t[:-1]

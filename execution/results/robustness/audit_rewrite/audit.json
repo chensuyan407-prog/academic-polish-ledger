@@ -189,6 +189,11 @@
    "rev": "Here, we design a fluorinated polymer and investigate its effect on the stability of PSCs (Table 1).",
    "findings": [
     {
+     "code": "I16",
+     "severity": "fail",
+     "detail": "identifier changed: ['HTL'] -> ['PSC']"
+    },
+    {
      "code": "I03",
      "severity": "fail",
      "detail": "figure/table/equation references changed: missing [], added ['table:1']"
@@ -232,7 +237,7 @@
   "changed_pairs": 11,
   "severity": {
    "warn": 7,
-   "fail": 20
+   "fail": 21
   },
   "codes": {
    "I14": 3,
@@ -246,7 +251,8 @@
    "I11": 2,
    "I10": 1,
    "I12": 2,
-   "I13": 2
+   "I13": 2,
+   "I16": 1
   }
  }
 }
