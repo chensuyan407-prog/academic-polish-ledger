@@ -19,7 +19,7 @@
    "path": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\pdf_only\\input\\draft.pdf",
    "fmt": "pdf",
    "text": "The samples was heated to 500 K for 2 h.",
-   "sha256": "7d20e66048658465ede6366f16b6540dba9013dc2000e1463b7c2ef320d9764f",
+   "sha256": "a08f6a5f1027cbffbeb2537a858a10299765cdd4d81ea6f7db42c8f2da13f970",
    "read_info": {
     "pages": 1,
     "extractor": "pymupdf",
@@ -69,5 +69,5 @@
  "termbase_path": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\pdf_only\\work\\termbase.json",
  "out": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\pdf_only\\output",
  "work": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\pdf_only\\work",
- "init_at": "2026-11-30T11:02:19.208673+00:00"
+ "init_at": "2026-11-30T11:02:35.136162+00:00"
 }

@@ -39,7 +39,7 @@ INFERENTIAL = {"therefore", "thus", "hence", "consequently", "as a result", "因
 FAIL, WARN, INFO = "fail", "warn", "info"
 UNIT_EQ = {"倍": "fold", "times": "fold", "天": "days", "年": "years", "月": "months", "小时": "h", "分钟": "min",
            "个": "", "例": "", "名": "", "d": "days", "℃": "°C"}
-TRANSLATE_SOFT = {"I10", "I11u", "I13", "I14"}
+TRANSLATE_SOFT = {"I10", "I11u", "I14"}  # I13 (a dropped condition) stays a fail: a translated claim must keep its condition
 # Fact-preservation and record-coverage codes: an accept reason cannot waive them (the fix is in the sentence or record).
 NON_WAIVABLE = {"I01", "I02", "I04", "I16", "R01", "R02"}
 # Opposite terms: replacing one side of a pair changes what the sentence reports. Lower-case; EN word match, CJK substring.

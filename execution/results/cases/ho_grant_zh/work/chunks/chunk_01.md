@@ -15,7 +15,7 @@ Keep: numbers/units, citation markers, Fig./Table/Eq. references, math, hedges, 
     hint ZH03 (register): "彻底解决" - 绝对化表述; 仅在材料支持时保留；修改会削弱结论，需记录
 
 [p1.s4] 然而，在高电流密度（>3 mA cm-2）下，金属锂负极的枝晶抑制效果仍不理想[8]。
-    keep: nums 3 2; citation [8]; negation=不; conditional=在高电流密度（>3 ma cm-2）下
+    keep: nums 3; citation [8]; negation=不; conditional=在高电流密度（>3 ma cm-2）下
     hint TERM (terminology): "金属锂负极" is a termbase variant; use "锂金属负极"
     hint TERM (terminology): "锂负极" is a termbase variant; use "锂金属负极"
 
