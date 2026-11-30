@@ -39,8 +39,8 @@ python $SKILL_DIR/scripts/ap_init.py --case input/case.json --out output --work 
 ```
 ```bash
 python $SKILL_DIR/scripts/ap_build.py --work work --out output
-# status: success - all segments reviewed, no unresolved fail
-# units: 2 edited / 2 in scope; verdicts {'pass': 2}
+# status: success - complete: all 2 in-scope segments reviewed, no unresolved fail, 2 contract field(s) filled, 14/14 meaning classes preserved
+# units: 2 edited / 2 in scope; verdicts {'pass': 2}; flags {}
 ```
 
 ## Output (example)
@@ -58,8 +58,13 @@ The results suggest that doping may increase the conductivity by about 25% (Fig.
 | # | from | to | type | reason |
 | 1 | suggests | suggest | agreement | plural subject 'results' |
 ```
-Also written: `result.json` (contract fields `polished_text`, `change_log` filled), `change_log.json|csv`, `diff.md`,
-`diff.html`, `fact_map.json`, `check_report.json`, `termbase.csv`, `review.md`.
+Also written: `result.json` (ordered `case_id`, `status`, `headline`, `status_reason`, the two contract fields, then
+`integrity` with 14/14 meaning classes `preserved` and `boundary` with the diff and the open items), `change_log.json|csv`,
+`diff.md`, `diff.html`, `fact_map.json`, `check_report.json`, `termbase.csv`, `review.md`.
+
+Note: right after `ap_init.py` - before any edit is written - `result.json` already holds the ORIGINAL text in
+`polished_text` and says so in `status_reason` ("initialised only ... not a polished deliverable"). An interrupted run
+therefore still returns a deliverable plus an honest reason instead of a `null` field.
 
 ## What a bad edit looks like
 

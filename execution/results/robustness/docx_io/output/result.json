@@ -1,7 +1,8 @@
 {
  "case_id": "docx",
  "status": "success",
- "status_reason": "all segments reviewed, no unresolved fail",
+ "headline": "2 of 3 in-scope segments polished (2 sentences changed); 14/14 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
+ "status_reason": "complete: all 3 in-scope segments reviewed, no unresolved fail, 2 contract field(s) filled, 14/14 meaning classes preserved",
  "polished_text": "Introduction\n\nThe method has been used widely. It is simple.",
  "change_log": [
   {
@@ -35,49 +36,103 @@
    "flags": []
   }
  ],
- "mode": "polish",
- "genre": "journal",
- "sources": [
-  {
-   "name": "draft.docx",
-   "role": "manuscript",
-   "sha256": "5dc8048675d78e5537d35c4f725a9697d52194b30f4e36ccdda26c8387321b69",
-   "fmt": "docx",
-   "read_info": {
-    "encoding": "docx-xml",
-    "repairs": [
-     "run-level formatting not preserved"
-    ]
+ "integrity": {
+  "verdict": "preserved",
+  "classes_checked": 14,
+  "classes_unchanged": 14,
+  "classes": {
+   "numbers_and_units": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "citation_markers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "figure_table_section_refs": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "math_latex_urls": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "hedge_strength": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "boosters": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "approximators": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "significance_wording": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "novelty_and_promotional_wording": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "negation": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "quantifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "causal_vs_correlational": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "conditions": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "direction_of_change": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
    }
-  }
- ],
- "uncertainty": [
-  "draft.docx: run-level formatting not preserved"
- ],
- "needs_confirmation": [],
- "skill": {
-  "name": "academic-polish-ledger",
-  "version": "0.1.0"
+  },
+  "segments_checked": 2,
+  "segments_changed": 2,
+  "unresolved_fails": 0,
+  "accepted_overrides": 0,
+  "document_flags": {},
+  "method": "ap_check.py compares each original/revised sentence pair on numbers and units, citation markers, Fig./Table/Eq./Section references, math/LaTeX/URL, hedge strength, boosters, approximators, significance wording, novelty and promotional wording, negation, quantifiers, causal vs correlational wording, conditions and direction words; one verdict per class is aggregated here, details per sentence are in check_report.json and fact_map.json."
  },
- "polished_files": {
-  "d1": [
-   "polished.docx",
-   "polished.md"
-  ]
- },
- "artifacts": [
-  "change_log.csv",
-  "change_log.json",
-  "change_log.md",
-  "check_report.json",
-  "diff.html",
-  "diff.md",
-  "fact_map.json",
-  "polished.docx",
-  "polished.md",
-  "result.json",
-  "termbase.csv"
- ],
  "change_summary": {
   "edited_units": 2,
   "segments_in_scope": 3,
@@ -103,12 +158,73 @@
   },
   "by_code": {}
  },
+ "mode": "polish",
+ "genre": "journal",
+ "artifacts": [
+  "change_log.csv",
+  "change_log.json",
+  "change_log.md",
+  "check_report.json",
+  "diff.html",
+  "diff.md",
+  "fact_map.json",
+  "polished.docx",
+  "polished.md",
+  "result.json",
+  "termbase.csv"
+ ],
+ "polished_files": {
+  "d1": [
+   "polished.docx",
+   "polished.md"
+  ]
+ },
+ "sources": [
+  {
+   "name": "draft.docx",
+   "role": "manuscript",
+   "sha256": "32135ad3d35a07cb33e3aa100e3989ed70b351442ced278581050d4bae47b9a6",
+   "fmt": "docx",
+   "read_info": {
+    "encoding": "docx-xml",
+    "repairs": [
+     "run-level formatting not preserved"
+    ]
+   }
+  }
+ ],
+ "needs_confirmation": [],
+ "uncertainty": [
+  "draft.docx: run-level formatting not preserved"
+ ],
  "termbase_conflicts": [],
+ "boundary": {
+  "diff": "diff.md",
+  "diff_preview": "diff.html",
+  "edited_units": 2,
+  "not_reviewed": [],
+  "out_of_scope": [],
+  "unresolved_fails": [],
+  "accepted_overrides": 0,
+  "needs_confirmation": [],
+  "uncertainty": [
+   "draft.docx: run-level formatting not preserved"
+  ],
+  "termbase_conflicts": [],
+  "version": "0.2.0",
+  "mode": "polish",
+  "genre": "journal"
+ },
  "fact_source_map": "fact_map.json",
+ "skill": {
+  "name": "academic-polish-ledger",
+  "version": "0.2.0"
+ },
  "run": {
-  "built_at": "2026-11-23T05:02:22.409484+00:00",
+  "built_at": "2026-11-30T11:00:55.984443+00:00",
   "edit_files": [
    "chunk_01.json"
-  ]
+  ],
+  "reviewed_all_declared": false
  }
 }

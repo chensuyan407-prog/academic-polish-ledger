@@ -26,7 +26,7 @@ from ap_common import (TEXT_EXT, abbreviation_definitions, dump_json, lang_of, l
                        read_any, segment, term_regex, termbase_conflicts, write_text, lexical_hits)
 from ap_lint import lint  # noqa: E402
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 CONTRACT_KEYS = ("output_contract", "outputs_contract", "output_schema", "required_outputs", "output_fields", "outputs", "deliverables")
 MS_KEYS = ("manuscript", "draft", "text", "input_text", "source_text", "original", "original_text", "content", "document", "paper_text",
            "abstract", "paragraph", "paragraphs", "section", "sections", "passage", "body", "原文", "稿件", "待润色", "正文", "摘要", "段落", "input")
@@ -239,6 +239,20 @@ def main():
         docs.append(doc)
         segs_all += segs
 
+    # A translate mode only makes sense when the manuscript is not already in the target language. A polish task that
+    # merely mentions "bilingual" / 双语 must not be turned into a translation (that would demand an edit per sentence).
+    explicit_mode = bool(a.mode) or bool(isinstance(case, dict) and isinstance(case.get("mode"), str) and case.get("mode"))
+    if not explicit_mode and docs:
+        src = max(docs, key=lambda d: d["n_sentences"] or 0)["lang"]
+        if mode == "translate_zh_en" and src == "en":
+            problems.append("the task mentions translation but the manuscript is already English: mode set to polish "
+                            "(pass --mode translate_zh_en to force a translation)")
+            mode = "polish"
+        elif mode == "translate_en_zh" and src == "zh":
+            problems.append("the task mentions translation into Chinese but the manuscript is already Chinese: mode set to "
+                            "polish (pass --mode translate_en_zh to force a translation)")
+            mode = "polish"
+
     # section filter: mark sentences outside the requested sections
     if sections and segs_all:
         current, inside = None, False
@@ -344,7 +358,9 @@ def main():
         write_text(os.path.join(chunk_dir, f"chunk_{n:02d}.md"), "\n".join(lines))
         ep = os.path.join(edit_dir, f"chunk_{n:02d}.json")
         if not os.path.exists(ep):
-            dump_json({"chunk": n, "status": "todo", "sids": [s["sid"] for s in part], "edits": []}, ep)
+            dump_json({"chunk": n, "status": "todo", "sids": [s["sid"] for s in part], "edits": [],
+                       "note": "put only the sentences you change under \"edits\"; set \"status\":\"done\" once every sentence "
+                               "id listed in \"sids\" has been read (an unchanged sentence is kept on purpose)"}, ep)
         chunks.append({"chunk": n, "sids": [s["sid"] for s in part], "md": os.path.join(chunk_dir, f"chunk_{n:02d}.md"), "edits": ep})
 
     state = {"version": VERSION, "case_id": case_id, "case_path": a.case, "task_path": task_path, "contract": contract, "fields": fields,
@@ -355,11 +371,26 @@ def main():
     dump_json(state, os.path.join(a.work, "state.json"))
 
     status = "failed" if not docs else "partial"
+    # Save an honest partial deliverable right away: the text field holds the ORIGINAL text (unpolished) so a run that
+    # never reaches ap_build.py still returns the whole manuscript instead of null, and says so.
+    from ap_build import field_kind  # noqa: PLC0415 - lazy, avoids importing the builder unless needed
+    raw_text = "\n\n".join(d["text"] for d in docs) if len(docs) > 1 else (docs[0]["text"] if docs else None)
+    prefilled = {}
+    for f in fields:
+        if field_kind(f, contract.get(f, "") if isinstance(contract, dict) else "") == "polished_text" and raw_text:
+            prefilled[f] = raw_text
     result = {"case_id": case_id, "status": status,
-              "status_reason": "no manuscript text could be read" if not docs else "initialised; no edits applied yet",
-              **{f: None for f in fields}, "mode": mode, "genre": genre,
-              "sources": [{"name": d["name"], "sha256": d["sha256"], "fmt": d["fmt"], "read_info": d["read_info"]} for d in docs] + [{"name": os.path.basename(m["path"]), "role": m["role"], "sha256": m.get("sha256")} for m in mats],
-              "uncertainty": problems, "needs_confirmation": [], "skill": {"name": "academic-polish-ledger", "version": VERSION}}
+              "headline": ("no manuscript text could be read: every field is empty and the reason is recorded"
+                           if not docs else
+                           f"{len(sents)} in-scope segments are ready to edit; the text field(s) currently hold the ORIGINAL, "
+                           f"unpolished text - run ap_build.py after writing the edits"),
+              "status_reason": ("no manuscript text could be read" if not docs else
+                                "initialised only: the text field holds the ORIGINAL text, no edits have been applied yet - "
+                                "this is not a polished deliverable"),
+              **{f: prefilled.get(f) for f in fields}}  # keep the declared field order
+    result.update({"mode": mode, "genre": genre, "chunks": [c["md"] for c in chunks],
+                   "sources": [{"name": d["name"], "sha256": d["sha256"], "fmt": d["fmt"], "read_info": d["read_info"]} for d in docs] + [{"name": os.path.basename(m["path"]), "role": m["role"], "sha256": m.get("sha256")} for m in mats],
+                   "uncertainty": problems, "needs_confirmation": [], "skill": {"name": "academic-polish-ledger", "version": VERSION}})
     dump_json(result, os.path.join(a.out, "result.json"))
 
     print(f"case_id: {case_id}   mode: {mode}   genre: {genre}   contract fields: {fields}")

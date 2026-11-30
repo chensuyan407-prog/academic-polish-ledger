@@ -1,6 +1,6 @@
 # Review - dev-tex-methods
 
-- status: **success** — all segments reviewed, no unresolved fail
+- status: **success** — complete: all 7 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 14/14 meaning classes preserved
 - mode: polish; genre: journal
 - segments in scope: 7; edited: 6; not reviewed: 0
 - change types: {'agreement': 4, 'number-agreement': 1, 'punctuation': 1, 'concision': 1, 'tense': 2, 'clarity': 1, 'format': 1, 'grammar': 1}

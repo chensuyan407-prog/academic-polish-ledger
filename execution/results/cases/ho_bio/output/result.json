@@ -1,7 +1,8 @@
 {
  "case_id": "ho-bio-abstract",
  "status": "success",
- "status_reason": "all segments reviewed, no unresolved fail",
+ "headline": "6 of 8 in-scope segments polished (6 sentences changed); 14/14 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
+ "status_reason": "complete: all 8 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 14/14 meaning classes preserved",
  "revised_abstract": "Background: Chronic kidney disease (CKD) is associated with increased cardiovascular risk, but the role of serum uric acid remains unclear.\n\nMethods: We enrolled 1,248 patients with stage 3–4 CKD from 2015 to 2019. Patients were followed for a median of 4.2 years (IQR 3.1–5.0). Cox regression was used to estimate hazard ratios (HRs) after adjustment for age, sex and eGFR.\n\nResults: Higher uric acid was associated with major adverse cardiovascular events (MACE) (HR 1.32, 95% CI 1.11–1.57; p = 0.002). The association was not significant in patients younger than 50 years. Allopurinol use did not modify the risk.\n\nConclusions: Elevated uric acid may be an independent risk factor for cardiovascular events in CKD, and randomised controlled trials are needed.\n",
  "edit_log": [
   {
@@ -197,66 +198,105 @@
    "source": "D03"
   }
  ],
- "mode": "polish",
- "genre": "journal",
- "sources": [
-  {
-   "name": "abstract.txt",
-   "role": "manuscript",
-   "sha256": "80174769c13b9738f4efad0ac9526e035748c43b8e35990574749b9ed55a265e",
-   "fmt": "txt",
-   "read_info": {
-    "encoding": "utf-8-sig",
-    "repairs": [],
-    "replacement_chars": 0,
-    "mojibake_left": 0
+ "integrity": {
+  "verdict": "preserved",
+  "classes_checked": 14,
+  "classes_unchanged": 14,
+  "classes": {
+   "numbers_and_units": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "citation_markers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "figure_table_section_refs": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "math_latex_urls": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "hedge_strength": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "boosters": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "approximators": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "significance_wording": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "novelty_and_promotional_wording": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "negation": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "quantifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "causal_vs_correlational": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "conditions": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "direction_of_change": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
    }
   },
-  {
-   "name": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\tests\\cases\\ho_bio\\input\\glossary.tsv",
-   "role": "termbase",
-   "entries": 3,
-   "sha256": "801eb01442a9c6249028ab3966d5d63bf3fb9c630d752fb3b4cc007bcb36e208"
-  }
- ],
- "uncertainty": [],
- "needs_confirmation": [
-  {
-   "sid": "p2.s3",
-   "issue": "eGFR is not expanded in the abstract; most journals require 'estimated glomerular filtration rate (eGFR)' at first use"
+  "segments_checked": 6,
+  "segments_changed": 6,
+  "unresolved_fails": 0,
+  "accepted_overrides": 0,
+  "document_flags": {
+   "D03": 1
   },
-  {
-   "sid": "p4.s1",
-   "issue": "termbase uses 'randomised controlled trial'; the authors wrote 'randomized trials' - confirm that controlled trials are meant"
-  },
-  {
-   "issue": "abbreviations without a definition in this text (may be defined elsewhere / standard): ['IQR']",
-   "source": "D03"
-  }
- ],
- "skill": {
-  "name": "academic-polish-ledger",
-  "version": "0.1.0"
+  "method": "ap_check.py compares each original/revised sentence pair on numbers and units, citation markers, Fig./Table/Eq./Section references, math/LaTeX/URL, hedge strength, boosters, approximators, significance wording, novelty and promotional wording, negation, quantifiers, causal vs correlational wording, conditions and direction words; one verdict per class is aggregated here, details per sentence are in check_report.json and fact_map.json."
  },
- "polished_files": {
-  "d1": [
-   "polished.txt",
-   "polished.md"
-  ]
- },
- "artifacts": [
-  "change_log.csv",
-  "change_log.json",
-  "change_log.md",
-  "check_report.json",
-  "diff.html",
-  "diff.md",
-  "fact_map.json",
-  "polished.md",
-  "polished.txt",
-  "result.json",
-  "termbase.csv"
- ],
  "change_summary": {
   "edited_units": 6,
   "segments_in_scope": 8,
@@ -294,12 +334,223 @@
   },
   "by_code": {}
  },
+ "mode": "polish",
+ "genre": "journal",
+ "artifacts": [
+  "change_log.csv",
+  "change_log.json",
+  "change_log.md",
+  "check_report.json",
+  "diff.html",
+  "diff.md",
+  "fact_map.json",
+  "polished.md",
+  "polished.txt",
+  "result.json",
+  "termbase.csv"
+ ],
+ "polished_files": {
+  "d1": [
+   "polished.txt",
+   "polished.md"
+  ]
+ },
+ "sources": [
+  {
+   "name": "abstract.txt",
+   "role": "manuscript",
+   "sha256": "80174769c13b9738f4efad0ac9526e035748c43b8e35990574749b9ed55a265e",
+   "fmt": "txt",
+   "read_info": {
+    "encoding": "utf-8-sig",
+    "repairs": [],
+    "replacement_chars": 0,
+    "mojibake_left": 0
+   }
+  },
+  {
+   "name": "C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\tests\\cases\\ho_bio\\input\\glossary.tsv",
+   "role": "termbase",
+   "entries": 3,
+   "sha256": "801eb01442a9c6249028ab3966d5d63bf3fb9c630d752fb3b4cc007bcb36e208"
+  }
+ ],
+ "needs_confirmation": [
+  {
+   "sid": "p2.s3",
+   "issue": "eGFR is not expanded in the abstract; most journals require 'estimated glomerular filtration rate (eGFR)' at first use"
+  },
+  {
+   "sid": "p4.s1",
+   "issue": "termbase uses 'randomised controlled trial'; the authors wrote 'randomized trials' - confirm that controlled trials are meant"
+  },
+  {
+   "issue": "abbreviations without a definition in this text (may be defined elsewhere / standard): ['IQR']",
+   "source": "D03"
+  }
+ ],
+ "uncertainty": [],
  "termbase_conflicts": [],
+ "boundary": {
+  "diff": "diff.md",
+  "diff_preview": "diff.html",
+  "edited_units": 6,
+  "not_reviewed": [],
+  "out_of_scope": [],
+  "unresolved_fails": [],
+  "accepted_overrides": 0,
+  "needs_confirmation": [
+   {
+    "sid": "p2.s3",
+    "issue": "eGFR is not expanded in the abstract; most journals require 'estimated glomerular filtration rate (eGFR)' at first use"
+   },
+   {
+    "sid": "p4.s1",
+    "issue": "termbase uses 'randomised controlled trial'; the authors wrote 'randomized trials' - confirm that controlled trials are meant"
+   },
+   {
+    "issue": "abbreviations without a definition in this text (may be defined elsewhere / standard): ['IQR']",
+    "source": "D03"
+   }
+  ],
+  "uncertainty": [],
+  "termbase_conflicts": [],
+  "version": "0.2.0",
+  "mode": "polish",
+  "genre": "journal"
+ },
  "fact_source_map": "fact_map.json",
+ "change_log": [
+  {
+   "sid": "p1.s1",
+   "original": "Background: Chronic kidney disease (CKD) is associated to increased cardiovascular risk, but the role of serum uric acid remain unclear.",
+   "revised": "Background: Chronic kidney disease (CKD) is associated with increased cardiovascular risk, but the role of serum uric acid remains unclear.",
+   "changes": [
+    {
+     "from": "associated to",
+     "to": "associated with",
+     "type": "preposition",
+     "reason": "fixed collocation 'associated with'"
+    },
+    {
+     "from": "remain",
+     "to": "remains",
+     "type": "agreement",
+     "reason": "singular subject 'the role'"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p2.s1",
+   "original": "Methods: We enrolled 1,248 patients with stage 3-4 chronic kidney disease from 2015 to 2019.",
+   "revised": "Methods: We enrolled 1,248 patients with stage 3–4 CKD from 2015 to 2019.",
+   "changes": [
+    {
+     "from": "3-4",
+     "to": "3–4",
+     "type": "format",
+     "reason": "en dash for ranges"
+    },
+    {
+     "from": "chronic kidney disease",
+     "to": "CKD",
+     "type": "abbreviation",
+     "reason": "abbreviation already defined in Background"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p2.s2",
+   "original": "Patients were followed for a median of 4.2 years (IQR 3.1-5.0).",
+   "revised": "Patients were followed for a median of 4.2 years (IQR 3.1–5.0).",
+   "changes": [
+    {
+     "from": "3.1-5.0",
+     "to": "3.1–5.0",
+     "type": "format",
+     "reason": "en dash for ranges"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p2.s3",
+   "original": "Cox regression were used to estimate hazard ratios (HRs) after adjusting for age, sex and eGFR.",
+   "revised": "Cox regression was used to estimate hazard ratios (HRs) after adjustment for age, sex and eGFR.",
+   "changes": [
+    {
+     "from": "were",
+     "to": "was",
+     "type": "agreement",
+     "reason": "singular subject 'Cox regression'"
+    },
+    {
+     "from": "adjusting",
+     "to": "adjustment",
+     "type": "style",
+     "reason": "nominal form is usual in clinical abstracts"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p3.s1",
+   "original": "Results: Higher uric acid was associated with major adverse cardiovascular events (HR 1.32, 95% CI 1.11-1.57; p = 0.002).",
+   "revised": "Results: Higher uric acid was associated with major adverse cardiovascular events (MACE) (HR 1.32, 95% CI 1.11–1.57; p = 0.002).",
+   "changes": [
+    {
+     "from": "events (HR",
+     "to": "events (MACE) (HR",
+     "type": "abbreviation",
+     "reason": "termbase abbreviation introduced at first use"
+    },
+    {
+     "from": "1.11-1.57",
+     "to": "1.11–1.57",
+     "type": "format",
+     "reason": "en dash for ranges"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p4.s1",
+   "original": "Conclusions: Elevated uric acid may be an independent risk factor of cardiovascular events in CKD, and randomized trials is needed.",
+   "revised": "Conclusions: Elevated uric acid may be an independent risk factor for cardiovascular events in CKD, and randomised controlled trials are needed.",
+   "changes": [
+    {
+     "from": "risk factor of",
+     "to": "risk factor for",
+     "type": "collocation",
+     "reason": "'risk factor for'"
+    },
+    {
+     "from": "randomized trials is",
+     "to": "randomised controlled trials are",
+     "type": "terminology",
+     "reason": "termbase term in British spelling; plural verb"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  }
+ ],
+ "skill": {
+  "name": "academic-polish-ledger",
+  "version": "0.2.0"
+ },
  "run": {
-  "built_at": "2026-11-23T05:02:15.116607+00:00",
+  "built_at": "2026-11-30T11:00:49.604367+00:00",
   "edit_files": [
    "chunk_01.json"
-  ]
+  ],
+  "reviewed_all_declared": false
  }
 }

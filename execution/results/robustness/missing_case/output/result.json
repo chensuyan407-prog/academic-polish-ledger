@@ -1,11 +1,13 @@
 {
  "case_id": "unknown",
  "status": "failed",
+ "headline": "no manuscript text could be read: every field is empty and the reason is recorded",
  "status_reason": "no manuscript text could be read",
  "polished_text": null,
  "change_log": null,
  "mode": "polish",
  "genre": "journal",
+ "chunks": [],
  "sources": [],
  "uncertainty": [
   "case.json not found at C:\\Users\\12117\\Desktop\\bohrium-pdf-evidence-reader\\polish\\execution\\results\\robustness\\missing_case\\input\\case.json",
@@ -14,6 +16,6 @@
  "needs_confirmation": [],
  "skill": {
   "name": "academic-polish-ledger",
-  "version": "0.1.0"
+  "version": "0.2.0"
  }
 }

@@ -33,5 +33,6 @@
   "p12.s9",
   "p12.s10"
  ],
- "edits": []
+ "edits": [],
+ "note": "put only the sentences you change under \"edits\"; set \"status\":\"done\" once every sentence id listed in \"sids\" has been read (an unchanged sentence is kept on purpose)"
 }

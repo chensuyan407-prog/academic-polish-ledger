@@ -262,6 +262,10 @@ def numbers(text, lang=None):
         um = UNIT_RE.match(t, m.end())
         unit = um.group(1) if um else ""
         unit = {"℃": "°C", "μm": "µm", "μg": "µg", "μL": "µL", "μM": "µM", "ml": "mL", "day": "days", "week": "weeks", "month": "months", "year": "years"}.get(unit, unit)
+        if unit:  # compound units: mg/kg and mg/L are different doses, so the denominator counts too
+            den = re.match(r"\s?/\s?([A-Za-zµμ]{1,6})(?![A-Za-z])", t[um.end():])
+            if den:
+                unit += "/" + den.group(1)
         out.append((_num_value(raw), unit, raw.strip()))
     for m in re.finditer(r"\b(" + "|".join(EN_NUMWORDS) + r")\b", t, flags=re.I):
         w = m.group(1).lower()

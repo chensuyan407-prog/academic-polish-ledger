@@ -10,7 +10,7 @@
    "clean": {
     "dev_en": {
      "status": "success",
-     "status_reason": "all segments reviewed, no unresolved fail",
+     "status_reason": "complete: all 13 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 13/14 meaning classes preserved",
      "build_exit": 0,
      "segments": 13,
      "edited_units": 10,
@@ -27,7 +27,7 @@
      "unit_verdicts": {
       "p2.s1": "pass"
      },
-     "seconds": 0.34,
+     "seconds": 0.32,
      "contract_fields_filled": [
       "polished_text",
       "change_log",
@@ -37,7 +37,7 @@
     },
     "dev_grant": {
      "status": "success",
-     "status_reason": "all segments reviewed, no unresolved fail",
+     "status_reason": "complete: all 5 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 12/14 meaning classes preserved",
      "build_exit": 0,
      "segments": 5,
      "edited_units": 5,
@@ -55,7 +55,7 @@
       "p1.s4": "pass",
       "p1.s5": "warn"
      },
-     "seconds": 0.31,
+     "seconds": 0.3,
      "contract_fields_filled": [
       "english_text",
       "bilingual_table",
@@ -64,7 +64,7 @@
     },
     "dev_tex": {
      "status": "success",
-     "status_reason": "all segments reviewed, no unresolved fail",
+     "status_reason": "complete: all 7 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 14/14 meaning classes preserved",
      "build_exit": 0,
      "segments": 7,
      "edited_units": 6,
@@ -75,7 +75,7 @@
      "accepted_codes": [],
      "warn_codes": [],
      "unit_verdicts": {},
-     "seconds": 0.3,
+     "seconds": 0.28,
      "contract_fields_filled": [
       "revised_tex",
       "edit_list",
@@ -84,7 +84,7 @@
     },
     "dev_zh": {
      "status": "success",
-     "status_reason": "all segments reviewed, no unresolved fail",
+     "status_reason": "complete: all 7 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 11/14 meaning classes preserved",
      "build_exit": 0,
      "segments": 7,
      "edited_units": 6,
@@ -102,7 +102,7 @@
       "p1.s3": "pass",
       "p1.s6": "pass"
      },
-     "seconds": 0.3,
+     "seconds": 0.28,
      "contract_fields_filled": [
       "润色全文",
       "修改说明",
@@ -158,7 +158,7 @@
    "clean": {
     "ho_bio": {
      "status": "success",
-     "status_reason": "all segments reviewed, no unresolved fail",
+     "status_reason": "complete: all 8 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 14/14 meaning classes preserved",
      "build_exit": 0,
      "segments": 8,
      "edited_units": 6,
@@ -169,7 +169,7 @@
      "accepted_codes": [],
      "warn_codes": [],
      "unit_verdicts": {},
-     "seconds": 0.31,
+     "seconds": 0.28,
      "contract_fields_filled": [
       "revised_abstract",
       "edit_log",
@@ -179,7 +179,7 @@
     },
     "ho_grant_zh": {
      "status": "success",
-     "status_reason": "all segments reviewed, no unresolved fail",
+     "status_reason": "complete: all 5 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 11/14 meaning classes preserved",
      "build_exit": 0,
      "segments": 5,
      "edited_units": 4,
@@ -200,7 +200,7 @@
       "p1.s1": "warn",
       "p1.s3": "warn"
      },
-     "seconds": 0.31,
+     "seconds": 0.27,
      "contract_fields_filled": [
       "润色稿",
       "修改清单",
@@ -303,7 +303,7 @@
   "long_input": {
    "sentences": 600,
    "chunks": 20,
-   "seconds_init_build": 0.81,
+   "seconds_init_build": 0.78,
    "status": "partial",
    "not_reviewed": 570,
    "ok": true
@@ -373,7 +373,7 @@
    "ok": true
   }
  },
- "wall_seconds": 17.18,
+ "wall_seconds": 15.37,
  "holdout_at_freeze (before post-freeze lexicon fix)": {
   "cases": [
    "ho_bio",

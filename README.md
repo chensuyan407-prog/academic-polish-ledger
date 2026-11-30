@@ -1,11 +1,13 @@
-# academic-polish-ledger 0.1.0 — submission bundle for 写作02｜学术语言润色
+# academic-polish-ledger 0.2.0 — submission bundle for 写作02｜学术语言润色
 
 Skill for **minimal-edit academic polishing** (English, Chinese, zh↔en translation of academic text). The agent edits
 sentence by sentence; scripts merge the edits back into the original format (txt / Markdown / LaTeX / DOCX), record every
 change (original → revised, from → to, type, reason) and check that the polish did not move a fact or change claim
 strength: numbers and units, citation markers, Fig./Table/Eq. references, math, hedges, boosters, approximators,
 significance and novelty wording, negation, quantifiers, causal vs correlational wording, conditions, direction words; plus a
-termbase sweep (variants, abbreviation first use, hyphen/case drift, US/UK mix).
+termbase sweep (variants, abbreviation first use, hyphen/case drift, US/UK mix). `result.json` leads with the delivered
+answer (`headline`, `status_reason`), then the contract fields, then an `integrity` block with one preservation verdict
+per meaning class and a `boundary` block with the diff, the unreviewed spans and every open item.
 
 | path | content |
 |---|---|
@@ -34,3 +36,19 @@ Defects are bad edits disguised with plausible change records (so "undocumented 
 A record-coverage-only check catches 3/42 and 1/18. 8 of 37 clean gold edits needed an explicit `accept` with a reason
 (intended weakening of absolute wording etc.). Robustness: 13/13 checks pass. The held-out set is no longer clean after
 the fix; both numbers are kept. Details and limits: `submission/README.md`.
+
+## What changed in 0.2.0 (all re-verified by `src/reproduce.py`; the numbers above are unchanged)
+
+- **No self-inflicted `partial`.** A contract field whose name the scripts do not recognise is filled with the deliverable
+  plus a recap instead of `null`, and it no longer downgrades the status; a chunk edit file without a `status` key counts
+  as reviewed, and `ap_build.py --reviewed-all` lets the editor declare a complete review at the end (recorded in
+  `uncertainty`). `ap_init.py` already writes the original text into the text field, so an interrupted run returns a
+  deliverable, not an empty field.
+- **The conclusion comes first.** `result.json` now starts with `case_id`, `status`, `headline`, `status_reason` and the
+  contract fields, followed by `integrity` (one preservation verdict per meaning class: numbers/units, citations,
+  figure-table-section refs, math, hedge strength, boosters, approximators, significance, novelty/promotional, negation,
+  quantifiers, causality, conditions, direction) and `boundary` (diff, unreviewed and out-of-scope spans, unresolved fails).
+- **Mode safety.** A translate mode that does not fit the manuscript's own language falls back to `polish` with a note, so a
+  polish task that merely mentions "bilingual"/双语 is not forced into sentence-by-sentence translation.
+- **Leaner entry file.** `submission/SKILL.md` (and its copy in `skills/SKILL.md`) is shorter, states the `$SKILL_DIR` /
+  `/skills/weekly-skill` path rule explicitly, and documents the failure path for each abnormal input.

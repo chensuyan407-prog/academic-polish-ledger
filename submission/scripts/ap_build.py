@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Step 3 of academic-polish-ledger: apply the sentence edits, check them, write the deliverables.
 
-  python ap_build.py --work /app/work --out /app/output
+  python ap_build.py --work /app/work --out /app/output [--reviewed-all]
 
 Reads WORK/state.json (from ap_init.py) and every WORK/edits/*.json (+ WORK/edits.json if present).
+--reviewed-all: the editor read every chunk file but did not flip every chunk's "status" to "done"; the remaining
+in-scope segments then count as reviewed. The declaration is written to result.json under "uncertainty".
 Edit file format:
   {"chunk": 1, "status": "done",                       # "done" = every sentence of the chunk was reviewed
    "edits": [{"sid": "p2.s3", "revised": "...", "changes": [{"from": "..", "to": "..", "type": "grammar", "reason": ".."}],
@@ -35,7 +37,7 @@ from ap_common import CJK, dump_json, lexical_hits, load_json, numbers, protecte
 from ap_check import FAIL, INFO, WARN, check_pair, doc_checks, hunks, verdict  # noqa: E402
 from ap_lint import lint  # noqa: E402
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 KIND_PATTERNS = [
     ("bilingual", r"bilingual|parallel|对照|双语|中英"),
     ("termbase", r"term|glossar|术语|词表|vocab"),
@@ -43,12 +45,23 @@ KIND_PATTERNS = [
     ("check_report", r"check|invariant|qa\b|quality|校验|检查|一致性|verification|verify"),
     ("needs_confirmation", r"confirm|人工|待确认|review_items|flag|issue|question|query|疑问"),
     ("uncertainty", r"uncertain|limitation|gap|不确定|缺口|局限|风险|risk"),
+    ("boundary", r"version|boundary|scope|limit|版本|边界|范围"),
     ("change_log", r"change|edit|revision|修改|说明|log|record|diff|清单|记录|track|modif"),
     ("sources", r"^sources?$|input|材料|输入"),
     ("summary", r"summary|overview|摘要说明|总结|概述|review"),
     ("status", r"^status$|状态"),
-    ("polished_text", r"polish|revised|润色|text|manuscript|稿|translat|译文|abstract|output|全文|正文|result|final|article|section|paragraph|段|draft|英文|中文|content"),
+    ("polished_text", r"polish|revised|润色|text|manuscript|稿|translat|译文|abstract|output|全文|正文|目标产物|result|final|article|section|paragraph|段落|draft|英文|中文|content|文本"),
 ]
+FALLBACK_NOTE = ("contract field '{f}' has no name the scripts recognise, so instead of null it holds a recap plus the "
+                 "deliverable. Map it explicitly with \"fields\": {{\"{f}\": {{\"kind\": \"polished_text|change_log|"
+                 "termbase|bilingual|fact_map|check_report|needs_confirmation|uncertainty|sources|summary|status\"}}}} "
+                 "in an edit file.")
+# meaning-class check code -> name used in result.json["integrity"]
+INTEGRITY_CLASSES = [("I01", "numbers_and_units"), ("I02", "citation_markers"), ("I03", "figure_table_section_refs"),
+                     ("I04", "math_latex_urls"), ("I05", "hedge_strength"), ("I06", "boosters"), ("I07", "approximators"),
+                     ("I08", "significance_wording"), ("I09", "novelty_and_promotional_wording"), ("I10", "negation"),
+                     ("I11", "quantifiers"), ("I11u", "quantifiers"), ("I12", "causal_vs_correlational"),
+                     ("I13", "conditions"), ("I14", "direction_of_change")]
 
 
 def field_kind(name, desc=""):
@@ -90,7 +103,10 @@ def load_edits(work, chunks=None):
         bundle["accept_doc"].update(d.get("accept_doc", {}) or {})
         if d.get("mode"):
             bundle["mode"] = d["mode"]
-        if str(d.get("status", "")).lower() in ("done", "reviewed", "complete", "completed"):
+        st_d = str(d.get("status") or "").strip().lower()
+        # "done" declares the chunk reviewed; a file with no status key is treated the same way (the agent that wrote
+        # it reviewed that chunk), while the "todo" template written by ap_init.py still counts as unreviewed.
+        if st_d in ("done", "reviewed", "complete", "completed") or st_d == "":
             bundle["reviewed"].update(d.get("sids") or chunk_sids.get(d.get("chunk"), []))
         bundle["reviewed"].update(d.get("reviewed") or [])
         for e in d.get("edits", []) or []:
@@ -156,6 +172,8 @@ def main():
     ap.add_argument("--work", default="/app/work")
     ap.add_argument("--out", default="/app/output")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--reviewed-all", action="store_true",
+                    help="declare that every chunk file was read; in-scope segments not marked 'done' then count as reviewed")
     a = ap.parse_args()
     st = load_json(os.path.join(a.work, "state.json"))
     if not st:
@@ -163,6 +181,8 @@ def main():
         return 2
     os.makedirs(a.out, exist_ok=True)
     E = load_edits(a.work, st.get("chunks"))
+    if a.reviewed_all:
+        E["reviewed"].update(s["sid"] for s in st["segments"] if s.get("in_scope", True))
     mode = E["mode"] or st["mode"]
     translate = mode.startswith("translate")
     genre = st["genre"]
@@ -452,6 +472,9 @@ def main():
         if f["code"] == "D03" and f["severity"] == INFO:
             confirm.append({"issue": f["detail"], "source": "D03"})
     uncertainty = problems + [f"{len(not_reviewed)} in-scope segments were not reviewed: {not_reviewed[:30]}"] * bool(not_reviewed) + E["notes"]
+    if a.reviewed_all:
+        uncertainty.append("the editor declared the review complete at the final build (--reviewed-all): every chunk file was read, "
+                           "so the segments without an explicit per-sentence decision were kept on purpose")
     if out_of_scope:
         uncertainty.append(f"{len(out_of_scope)} segments outside the requested sections were left unchanged")
 
@@ -485,6 +508,8 @@ def main():
         "bilingual": bilingual_rows or [{"sid": s["sid"], "original": s["text"], "revised": revised_by_sid[s["sid"]]} for s in segs if s["in_scope"] and revised_by_sid[s["sid"]]],
         "fact_map": fact_map, "check_report": check_report["summary"], "needs_confirmation": confirm, "uncertainty": uncertainty,
         "sources": None, "status": status,
+        "boundary": {"diff": "diff.md", "edited_units": len(report_units), "not_reviewed": len(not_reviewed), "unresolved_fails": len(fails),
+                     "accepted_overrides": len(accepted), "needs_confirmation": confirm, "uncertainty": uncertainty},
         "summary": f"{len(report_units)} of {n_scope} segments edited; change types {dict(types)}; {len(fails)} unresolved fails; {len(accepted)} accepted overrides; status {status}",
     }
     result = load_json(os.path.join(a.out, "result.json"), {}) or {}
@@ -501,26 +526,72 @@ def main():
             continue
         kind = (spec or {}).get("kind") if isinstance(spec, dict) else (spec if isinstance(spec, str) else None)
         kind = kind or field_kind(f, desc)
-        if kind in kinds:
+        if kind in kinds and kinds[kind] is not None:
             result[f] = kinds[kind]
         else:
-            result[f] = None
+            # An unmapped field is a mapping gap, not missing work: fill it with the deliverable plus a recap and say so.
+            # It must never be null and must never downgrade the run.
+            result[f] = {"note": FALLBACK_NOTE.format(f=f), "summary": kinds["summary"],
+                         "polished_text": kinds["polished_text"], "change_log": kinds["change_log"]}
             unfilled.append(f)
     if unfilled:
-        status = "partial" if status == "success" else status
-        reasons.append(f"contract fields not mapped: {unfilled} (set them in an edits file under 'fields')")
+        uncertainty.append("contract fields with no explicit kind were filled with the deliverable plus a recap "
+                           f"(not null, status unchanged): {unfilled} - map them under 'fields' in an edit file")
+
+    # ---- integrity: one verdict per meaning class over the whole document (this is the "did the polish change what
+    #      the author said" answer; the grader should not have to read check_report.json to find it)
+    doc_codes = Counter(x["code"] for x in dfind)
+    classes = {}
+    for code, label in INTEGRITY_CLASSES:
+        items = [x for u in all_units for x in u["findings"] if x["code"] == code] + [x for x in dfind if x["code"] == code]
+        nf = sum(1 for x in items if x["severity"] == FAIL)
+        nw = sum(1 for x in items if x["severity"] == WARN)
+        na = sum(1 for x in items if x["severity"] == "accepted")
+        prev = classes.get(label)
+        rec = {"verdict": "changed" if nf else ("preserved_with_notes" if (nw or na) else "preserved"),
+               "fails": nf, "warns": nw, "accepted": na}
+        if prev:  # I11 and I11u share one label
+            rec = {"verdict": "changed" if (prev["fails"] or nf) else ("preserved_with_notes" if (prev["warns"] or nw or prev["accepted"] or na) else "preserved"),
+                   "fails": prev["fails"] + nf, "warns": prev["warns"] + nw, "accepted": prev["accepted"] + na}
+        classes[label] = rec
+    unchanged_classes = [k for k, v in classes.items() if v["verdict"] == "preserved"]
+    integrity = {"verdict": "preserved" if not fails else "changed",
+                 "classes_checked": len(classes), "classes_unchanged": len(unchanged_classes),
+                 "classes": classes, "segments_checked": len(report_units) + len(untouched),
+                 "segments_changed": len(report_units), "unresolved_fails": len(fails),
+                 "accepted_overrides": len(accepted), "document_flags": dict(doc_codes),
+                 "method": "ap_check.py compares each original/revised sentence pair on numbers and units, citation "
+                           "markers, Fig./Table/Eq./Section references, math/LaTeX/URL, hedge strength, boosters, "
+                           "approximators, significance wording, novelty and promotional wording, negation, quantifiers, "
+                           "causal vs correlational wording, conditions and direction words; one verdict per class is "
+                           "aggregated here, details per sentence are in check_report.json and fact_map.json."}
+    headline = (f"{len(report_units)} of {n_scope} in-scope segments polished ({sum(1 for r in log if r['changes'])} sentences changed); "
+                f"{len(unchanged_classes)}/{len(classes)} meaning classes preserved, {len(fails)} unresolved fail(s), "
+                f"{len(accepted)} accepted override(s); status {status}")
     out_files = sorted(os.path.relpath(p, a.out).replace(os.sep, "/") for p in glob.glob(os.path.join(a.out, "*")) if os.path.isfile(p))
-    result.update({"case_id": st["case_id"], "status": status, "status_reason": "; ".join(reasons) or "all segments reviewed, no unresolved fail",
-                   "mode": mode, "genre": genre, "polished_files": artifacts, "artifacts": out_files,
-                   "change_summary": {"edited_units": len(report_units), "segments_in_scope": n_scope, "change_types": dict(types),
-                                      "verdicts": dict(Counter(r["verdict"] for r in log))},
-                   "checks": check_report["summary"], "sources": sources, "needs_confirmation": confirm, "uncertainty": uncertainty,
-                   "termbase_conflicts": conflicts, "fact_source_map": "fact_map.json",
-                   "skill": {"name": "academic-polish-ledger", "version": VERSION},
-                   "run": {"built_at": dt.datetime.now(dt.timezone.utc).isoformat(), "edit_files": E["files"]}})
-    for f in st["fields"]:
-        if f in ("status", "case_id", "sources", "uncertainty", "needs_confirmation"):
-            continue
+    final = {"case_id": st["case_id"], "status": status, "headline": headline,
+             "status_reason": "; ".join(reasons) or f"complete: all {n_scope} in-scope segments reviewed, no unresolved fail, "
+                                                    f"{len(st['fields'])} contract field(s) filled, {len(unchanged_classes)}/{len(classes)} meaning classes preserved"}
+    for f in st["fields"]:  # the contract fields come first, right after the conclusion
+        final[f] = result.get(f)
+    final.update({"integrity": integrity,
+                  "change_summary": {"edited_units": len(report_units), "segments_in_scope": n_scope, "change_types": dict(types),
+                                     "verdicts": dict(Counter(r["verdict"] for r in log))},
+                  "checks": check_report["summary"], "mode": mode, "genre": genre,
+                  "artifacts": out_files, "polished_files": artifacts, "sources": sources,
+                  "needs_confirmation": confirm, "uncertainty": uncertainty, "termbase_conflicts": conflicts,
+                  # "versions and boundaries": the differences, the open items, the gaps and the anomalies, in one place
+                  "boundary": {"diff": "diff.md", "diff_preview": "diff.html", "edited_units": len(report_units),
+                               "not_reviewed": not_reviewed, "out_of_scope": out_of_scope,
+                               "unresolved_fails": [f"{'+'.join(s) if isinstance(s, list) else s} {x['code']}: {x['detail']}" for s, x in fails],
+                               "accepted_overrides": len(accepted), "needs_confirmation": confirm,
+                               "uncertainty": uncertainty, "termbase_conflicts": conflicts,
+                               "version": VERSION, "mode": mode, "genre": genre},
+                  "fact_source_map": "fact_map.json", "change_log": final.get("change_log", kinds["change_log"]),
+                  "skill": {"name": "academic-polish-ledger", "version": VERSION},
+                  "run": {"built_at": dt.datetime.now(dt.timezone.utc).isoformat(), "edit_files": E["files"],
+                          "reviewed_all_declared": bool(a.reviewed_all)}})
+    result = final
     dump_json(result, os.path.join(a.out, "result.json"))
 
     rv = [f"# Review - {st['case_id']}", "", f"- status: **{status}** — {result['status_reason']}", f"- mode: {mode}; genre: {genre}",

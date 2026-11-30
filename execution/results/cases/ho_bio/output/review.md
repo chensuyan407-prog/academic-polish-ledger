@@ -1,6 +1,6 @@
 # Review - ho-bio-abstract
 
-- status: **success** — all segments reviewed, no unresolved fail
+- status: **success** — complete: all 8 in-scope segments reviewed, no unresolved fail, 4 contract field(s) filled, 14/14 meaning classes preserved
 - mode: polish; genre: journal
 - segments in scope: 8; edited: 6; not reviewed: 0
 - change types: {'preposition': 1, 'agreement': 2, 'format': 3, 'abbreviation': 2, 'style': 1, 'collocation': 1, 'terminology': 1}

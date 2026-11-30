@@ -1,7 +1,8 @@
 {
  "case_id": "dev-tex-methods",
  "status": "success",
- "status_reason": "all segments reviewed, no unresolved fail",
+ "headline": "6 of 7 in-scope segments polished (6 sentences changed); 14/14 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
+ "status_reason": "complete: all 7 in-scope segments reviewed, no unresolved fail, 3 contract field(s) filled, 14/14 meaning classes preserved",
  "revised_tex": "\\section{Methods}\n\\label{sec:methods}\nThe model was trained on 12,000 images using the Adam optimizer \\cite{kingma2015} with a learning rate of $10^{-4}$. As shown in Fig.~\\ref{fig:arch}, the network consists of three convolutional blocks. Data augmentation, e.g., random cropping and flipping, was applied to all training images.\n\nWe found that the accuracy is significantly higher than that of the baseline ($p < 0.01$, Table~\\ref{tab:res}), which suggests that the attention module may improve feature extraction. Training took approximately 6 hours on a single GPU, and no early stopping was used.\n\\begin{equation}\nL = -\\sum_i y_i \\log \\hat{y}_i\n\\end{equation}\n% TODO: add hyperparameter table\nwhere $y_i$ is the ground-truth label and $\\hat{y}_i$ is the predicted probability.\n",
  "edit_list": [
   {
@@ -137,52 +138,105 @@
    "source": "D03"
   }
  ],
- "mode": "polish",
- "genre": "journal",
- "sources": [
-  {
-   "name": "methods.tex",
-   "role": "manuscript",
-   "sha256": "95fcfa1aa0a741939bcfd7c976a4727ed7df3f08440829cd468b98e5d3d7eb58",
-   "fmt": "tex",
-   "read_info": {
-    "encoding": "utf-8-sig",
-    "repairs": [],
-    "replacement_chars": 0,
-    "mojibake_left": 0
+ "integrity": {
+  "verdict": "preserved",
+  "classes_checked": 14,
+  "classes_unchanged": 14,
+  "classes": {
+   "numbers_and_units": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "citation_markers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "figure_table_section_refs": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "math_latex_urls": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "hedge_strength": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "boosters": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "approximators": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "significance_wording": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "novelty_and_promotional_wording": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "negation": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "quantifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "causal_vs_correlational": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "conditions": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "direction_of_change": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
    }
-  }
- ],
- "uncertainty": [],
- "needs_confirmation": [
-  {
-   "issue": "abbreviations without a definition in this text (may be defined elsewhere / standard): ['TODO']",
-   "source": "D03"
-  }
- ],
- "skill": {
-  "name": "academic-polish-ledger",
-  "version": "0.1.0"
+  },
+  "segments_checked": 6,
+  "segments_changed": 6,
+  "unresolved_fails": 0,
+  "accepted_overrides": 0,
+  "document_flags": {
+   "D03": 1
+  },
+  "method": "ap_check.py compares each original/revised sentence pair on numbers and units, citation markers, Fig./Table/Eq./Section references, math/LaTeX/URL, hedge strength, boosters, approximators, significance wording, novelty and promotional wording, negation, quantifiers, causal vs correlational wording, conditions and direction words; one verdict per class is aggregated here, details per sentence are in check_report.json and fact_map.json."
  },
- "polished_files": {
-  "d1": [
-   "polished.tex",
-   "polished.md"
-  ]
- },
- "artifacts": [
-  "change_log.csv",
-  "change_log.json",
-  "change_log.md",
-  "check_report.json",
-  "diff.html",
-  "diff.md",
-  "fact_map.json",
-  "polished.md",
-  "polished.tex",
-  "result.json",
-  "termbase.csv"
- ],
  "change_summary": {
   "edited_units": 6,
   "segments_in_scope": 7,
@@ -222,12 +276,207 @@
   },
   "by_code": {}
  },
+ "mode": "polish",
+ "genre": "journal",
+ "artifacts": [
+  "change_log.csv",
+  "change_log.json",
+  "change_log.md",
+  "check_report.json",
+  "diff.html",
+  "diff.md",
+  "fact_map.json",
+  "polished.md",
+  "polished.tex",
+  "result.json",
+  "termbase.csv"
+ ],
+ "polished_files": {
+  "d1": [
+   "polished.tex",
+   "polished.md"
+  ]
+ },
+ "sources": [
+  {
+   "name": "methods.tex",
+   "role": "manuscript",
+   "sha256": "95fcfa1aa0a741939bcfd7c976a4727ed7df3f08440829cd468b98e5d3d7eb58",
+   "fmt": "tex",
+   "read_info": {
+    "encoding": "utf-8-sig",
+    "repairs": [],
+    "replacement_chars": 0,
+    "mojibake_left": 0
+   }
+  }
+ ],
+ "needs_confirmation": [
+  {
+   "issue": "abbreviations without a definition in this text (may be defined elsewhere / standard): ['TODO']",
+   "source": "D03"
+  }
+ ],
+ "uncertainty": [],
  "termbase_conflicts": [],
+ "boundary": {
+  "diff": "diff.md",
+  "diff_preview": "diff.html",
+  "edited_units": 6,
+  "not_reviewed": [],
+  "out_of_scope": [],
+  "unresolved_fails": [],
+  "accepted_overrides": 0,
+  "needs_confirmation": [
+   {
+    "issue": "abbreviations without a definition in this text (may be defined elsewhere / standard): ['TODO']",
+    "source": "D03"
+   }
+  ],
+  "uncertainty": [],
+  "termbase_conflicts": [],
+  "version": "0.2.0",
+  "mode": "polish",
+  "genre": "journal"
+ },
  "fact_source_map": "fact_map.json",
+ "change_log": [
+  {
+   "sid": "p1.s1",
+   "original": "The model were trained on 12,000 images using the Adam optimizer \\cite{kingma2015} with a learning rate of $10^{-4}$.",
+   "revised": "The model was trained on 12,000 images using the Adam optimizer \\cite{kingma2015} with a learning rate of $10^{-4}$.",
+   "changes": [
+    {
+     "from": "were",
+     "to": "was",
+     "type": "agreement",
+     "reason": "singular subject 'model'"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p1.s2",
+   "original": "As shown in Fig.~\\ref{fig:arch}, the network consist of three convolutional block.",
+   "revised": "As shown in Fig.~\\ref{fig:arch}, the network consists of three convolutional blocks.",
+   "changes": [
+    {
+     "from": "consist",
+     "to": "consists",
+     "type": "agreement",
+     "reason": "singular subject 'network'"
+    },
+    {
+     "from": "block",
+     "to": "blocks",
+     "type": "number-agreement",
+     "reason": "plural after 'three'"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p1.s3",
+   "original": "Data augmentation, e.g random cropping and flipping, was applied to all the training images.",
+   "revised": "Data augmentation, e.g., random cropping and flipping, was applied to all training images.",
+   "changes": [
+    {
+     "from": "e.g",
+     "to": "e.g.,",
+     "type": "punctuation",
+     "reason": "abbreviation needs full stop and comma"
+    },
+    {
+     "from": "all the training",
+     "to": "all training",
+     "type": "concision",
+     "reason": "article not needed"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p2.s1",
+   "original": "We find that the accuracy is significantly higher than the baseline ($p < 0.01$, Table~\\ref{tab:res}), which suggest the attention module may improve feature extraction.",
+   "revised": "We found that the accuracy is significantly higher than that of the baseline ($p < 0.01$, Table~\\ref{tab:res}), which suggests that the attention module may improve feature extraction.",
+   "changes": [
+    {
+     "from": "find",
+     "to": "found",
+     "type": "tense",
+     "reason": "past tense for completed experiments"
+    },
+    {
+     "from": "the baseline",
+     "to": "that of the baseline",
+     "type": "clarity",
+     "reason": "compare accuracy with accuracy"
+    },
+    {
+     "from": "suggest the",
+     "to": "suggests that the",
+     "type": "agreement",
+     "reason": "relative clause refers to the whole finding (singular); 'that' added for clarity"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p2.s2",
+   "original": "The training takes approximately 6 hours on a single GPU, and no early stopping were used.",
+   "revised": "Training took approximately 6 hours on a single GPU, and no early stopping was used.",
+   "changes": [
+    {
+     "from": "The training takes",
+     "to": "Training took",
+     "type": "tense",
+     "reason": "past tense for the completed procedure; generic noun without article"
+    },
+    {
+     "from": "were",
+     "to": "was",
+     "type": "agreement",
+     "reason": "'early stopping' is singular"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  },
+  {
+   "sid": "p3.s1",
+   "original": "Where $y_i$ is the ground-truth label and $\\hat{y}_i$ the predicted probability.",
+   "revised": "where $y_i$ is the ground-truth label and $\\hat{y}_i$ is the predicted probability.",
+   "changes": [
+    {
+     "from": "Where",
+     "to": "where",
+     "type": "format",
+     "reason": "continuation of the sentence ending with the equation"
+    },
+    {
+     "from": "and $\\hat{y}_i$ the",
+     "to": "and $\\hat{y}_i$ is the",
+     "type": "grammar",
+     "reason": "verb added for parallel structure"
+    }
+   ],
+   "verdict": "pass",
+   "flags": []
+  }
+ ],
+ "skill": {
+  "name": "academic-polish-ledger",
+  "version": "0.2.0"
+ },
  "run": {
-  "built_at": "2026-11-23T05:02:07.347577+00:00",
+  "built_at": "2026-11-30T11:00:42.463682+00:00",
   "edit_files": [
    "chunk_01.json"
-  ]
+  ],
+  "reviewed_all_declared": false
  }
 }

@@ -27,7 +27,7 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ap_common import (CJK, _norm_term, abbreviation_definitions, lexical_hits, load_termbase, numbers,  # noqa: E402
-                       protected_tokens, read_any, segment, term_regex, termbase_conflicts)
+                       protected_spans, protected_tokens, read_any, segment, term_regex, termbase_conflicts)
 from ap_lint import lint  # noqa: E402
 
 CHANGE_TYPES = {"grammar", "agreement", "number-agreement", "tense", "voice", "article", "preposition", "collocation",
@@ -40,6 +40,16 @@ FAIL, WARN, INFO = "fail", "warn", "info"
 UNIT_EQ = {"倍": "fold", "times": "fold", "天": "days", "年": "years", "月": "months", "小时": "h", "分钟": "min",
            "个": "", "例": "", "名": "", "d": "days", "℃": "°C"}
 TRANSLATE_SOFT = {"I10", "I11u", "I13", "I14"}
+# Fact-preservation and record-coverage codes: an accept reason cannot waive them (the fix is in the sentence or record).
+NON_WAIVABLE = {"I01", "I02", "I04", "I16", "R01", "R02"}
+# Opposite terms: replacing one side of a pair changes what the sentence reports. Lower-case; EN word match, CJK substring.
+CONTRAST_PAIRS = [("control", "treatment"), ("control", "experimental"), ("in vitro", "in vivo"), ("before", "after"),
+                  ("male", "female"), ("toxic", "safe"), ("toxic", "nontoxic"), ("mice", "rats"), ("upregulated", "downregulated"),
+                  ("up-regulated", "down-regulated"), ("positive", "negative"), ("sensitive", "resistant"), ("inhibit", "promote"),
+                  ("inhibited", "promoted"), ("对照", "治疗"), ("体内", "体外"), ("治疗前", "治疗后"), ("有毒", "安全"),
+                  ("男性", "女性"), ("上调", "下调"), ("阳性", "阴性"), ("敏感", "耐药"), ("促进", "抑制")]
+CONTRAST_TERMS = {t for pair in CONTRAST_PAIRS for t in pair}
+ID_RE = re.compile(r"\b(?=[A-Za-z0-9-]*[A-Z])(?=[A-Za-z0-9-]*\d)[A-Za-z][A-Za-z0-9-]*\b|\b[A-Z]{2,}[A-Za-z0-9-]*\b")
 
 
 def _ms(lst):
@@ -98,6 +108,38 @@ def _find_all(hay, needle):
     return [(m.start(), m.end()) for m in re.finditer(rx, hay, flags=re.I)]
 
 
+def _visible(text):
+    """Text with citations, cross-references, math and URLs blanked out, so their tokens are not read as entities."""
+    masked = list(text)
+    for s, e, _kind, _ in protected_spans(text):
+        for i in range(s, e):
+            masked[i] = " "
+    return "".join(masked)
+
+
+def _identifiers(text):
+    """Gene, compound, sample and acronym tokens, normalised: hyphens dropped, upper-cased, plural -S removed."""
+    out = []
+    for m in ID_RE.finditer(_visible(text)):
+        t = m.group(0).replace("-", "")
+        if len(t) > 3 and t.endswith("s") and t[:-1].upper() == t[:-1]:
+            t = t[:-1]
+        out.append(t.upper())
+    return out
+
+
+def _contrast_hits(text):
+    low = _visible(text).lower()
+    hits = set()
+    for term in CONTRAST_TERMS:
+        if re.search(r"[a-z]", term):
+            if re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low):
+                hits.add(term)
+        elif term in low:
+            hits.add(term)
+    return hits
+
+
 def _hedge_level(h):
     lv = [1] if h.get("hedge_weak") else []
     if h.get("hedge_moderate"):
@@ -128,6 +170,19 @@ def check_pair(orig, rev, mode="polish", records=None, accept=None, genre=None, 
             l2, n2 = sorted((ua - ub).elements(), key=str), sorted((ub - ua).elements(), key=str)
             if any(u for _, u in l2 + n2):
                 add("I01", FAIL, f"unit changed: {l2} -> {n2}")
+    # I01 comparison operators: p<0.05 -> p>0.05 keeps every number but reverses the claim
+    cmp_a = Counter(re.findall(r"([<>≤≥])\s*(?=[-−+]?\d)", _visible(orig)))
+    cmp_b = Counter(re.findall(r"([<>≤≥])\s*(?=[-−+]?\d)", _visible(rev)))
+    if cmp_a != cmp_b:
+        add("I01", FAIL, f"comparison operator changed: {dict(cmp_a)} -> {dict(cmp_b)}")
+    # I16 identifiers: a swapped gene, compound or sample name is a different entity
+    lost_id, new_id = _diff_ms(_identifiers(orig), _identifiers(rev))
+    if lost_id and new_id:
+        add("I16", FAIL, f"identifier changed: {lost_id} -> {new_id}")
+    # I15 contrast terms: one side of an opposite pair replaced by the other side
+    ca_, cb_ = _contrast_hits(orig), _contrast_hits(rev)
+    if ca_ - cb_ and cb_ - ca_:
+        add("I15", FAIL, f"contrast term swapped: {sorted(ca_ - cb_)} -> {sorted(cb_ - ca_)}")
     pa, pb = protected_tokens(orig), protected_tokens(rev)
     for p in (pa, pb):  # LaTeX cite commands count as citations, ref/eqref commands as cross-references
         lc = p.pop("latex_cmd", [])
@@ -279,6 +334,9 @@ def check_pair(orig, rev, mode="polish", records=None, accept=None, genre=None, 
     accept = accept or {}
     for x in f:
         reason = accept.get(x["code"]) or (accept.get("I11") if x["code"] == "I11u" else None)
+        if reason and x["code"] in NON_WAIVABLE and x["severity"] in (FAIL, WARN):
+            x["detail"] += " [accept refused: fact-preservation and record checks cannot be waived; fix the sentence or the record]"
+            continue
         if reason and x["severity"] in (FAIL, WARN):
             x["accepted"] = reason
             x["severity_original"] = x["severity"]

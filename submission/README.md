@@ -1,4 +1,4 @@
-# academic-polish-ledger 0.1.0 — reference
+# academic-polish-ledger 0.2.0 — reference
 
 Minimal-edit academic polishing with a verifiable change ledger. The agent writes sentence-level edits; five
 standard-library Python scripts segment the manuscript, merge the edits back into the original format, check
@@ -36,12 +36,15 @@ inside the scripts.
 - reference material (PDF/DOCX/text): extracted to `work/materials/*.txt` for look-ups (grep), never edited.
 - output contract: `output_contract` (dict or list; also `outputs`, `output_schema`, `required_outputs`, `deliverables`).
   Fields are mapped by name/description to kinds (`polished_text`, `change_log`, `termbase`, `bilingual`, `fact_map`,
-  `check_report`, `needs_confirmation`, `uncertainty`, `sources`, `summary`, `status`); unmapped fields stay `null` and
-  make the status `partial` until the agent maps them in an edit file (`fields`).
+  `check_report`, `needs_confirmation`, `uncertainty`, `boundary`, `sources`, `summary`, `status`). A field with no
+  recognised kind is filled with the deliverable plus a recap and listed in `uncertainty`; it is never `null` and it does
+  not change the status. Map it explicitly in an edit file (`fields`) when it needs specific content.
 
-Mode: `translate_zh_en` / `translate_en_zh` when the task or case asks to translate (翻译, 译成, translate, bilingual ...),
-else `polish`. Genre: response, grant, thesis, journal, abstract (keywords in task/case; default journal). Section filter:
-"only polish the Methods section" / "仅润色引言部分" keeps other sentences unchanged (reported).
+Mode: `translate_zh_en` / `translate_en_zh` when the task or case asks to translate (翻译, 译成, translate ...), else
+`polish`. A translate mode that does not fit the manuscript's own language falls back to `polish` with a note (a polish
+task that merely mentions "bilingual"/双语 must not become a translation), unless `--mode` or `case.json:mode` sets it.
+Genre: response, grant, thesis, journal, abstract (keywords in task/case; default journal). Section filter: "only polish
+the Methods section" / "仅润色引言部分" keeps other sentences unchanged (reported).
 
 ## Segment ids
 
@@ -55,8 +58,10 @@ abbreviations (e.g., et al., Fig., Eq., i.e., No.) do not end sentences.
 
 | file / key | content |
 |---|---|
-| `result.json.case_id`, contract fields | as in case.json; values by kind (see above) |
-| `status`, `status_reason` | `success` / `partial` / `failed` and why (unreviewed sentences, unresolved fails, unmapped fields) |
+| `result.json.case_id`, contract fields | as in case.json; values by kind (see above). The file is ordered for a reader: `case_id`, `status`, `headline`, `status_reason`, **contract fields**, `integrity`, ... |
+| `status`, `headline`, `status_reason` | `success` / `partial` / `failed`, one line on what was delivered, and why (unreviewed sentences, unresolved fails) |
+| `integrity` | one verdict per meaning class (`numbers_and_units`, `citation_markers`, `figure_table_section_refs`, `math_latex_urls`, `hedge_strength`, `boosters`, `approximators`, `significance_wording`, `novelty_and_promotional_wording`, `negation`, `quantifiers`, `causal_vs_correlational`, `conditions`, `direction_of_change`): `preserved` / `preserved_with_notes` / `changed`, with fail/warn/accepted counts |
+| `boundary` | version and boundaries: diff files, edited units, unreviewed and out-of-scope segments, unresolved fails, accepted overrides, open items, termbase conflicts |
 | `change_summary` | edited units, segments in scope, counts per change type, verdicts |
 | `checks` | segments, reviewed, not reviewed, severity counts, fails, accepted overrides, counts per code |
 | `sources` | manuscript(s), materials, termbase files with SHA-256 and read info (encoding, repairs) |
@@ -94,7 +99,12 @@ original severity is kept in `severity_original` and the item is listed in needs
 4. **Translation mode** compares the same profiles across languages with tolerance (hedge level ±1 warn; negation,
    universal quantifiers, conditions and direction words warn) and checks that source terms appear with their target term.
 5. **Honest status.** Unreviewed chunks stay original and are listed; fails block `success`; accepted overrides are
-   visible to the author.
+   visible to the author. A file with no `status` key counts as reviewed (the agent that wrote it read that chunk) and
+   `--reviewed-all` lets the agent declare the review complete at the end; the declaration is recorded in `uncertainty`,
+   so a run that really did the work is not reported `partial` for a missing bookkeeping flag.
+6. **No null deliverables.** `ap_init.py` already writes the contract text field(s) with the ORIGINAL text and says so in
+   `status_reason`; every later build replaces them with the polished text. An interrupted run therefore still returns
+   the whole manuscript plus an honest reason instead of an empty field.
 
 ## Self-evaluation (author-written cases; not the platform's fixed cases)
 
@@ -141,4 +151,10 @@ reference key, so a supplementary -> main reference swap was not flagged; supple
 - Add discipline vocabulary in `rules/lexicon.json` (keep class names; add `exclude_*` entries for false hits) and style rules
   in `rules/style_rules.json` (`residual: true` re-checks them on the revised text). Re-run `python tests/run_eval.py` in the
   bundle to see the effect on detection and false positives.
-- Version: 0.1.0 (2026-11-23). Scripts and rules are deterministic: same inputs and edits -> same outputs (timestamps aside).
+- Version: 0.2.0 (2026-11-30). Scripts and rules are deterministic: same inputs and edits -> same outputs (timestamps aside).
+  Changes since 0.1.0 (all covered by `tests/run_eval.py`, metrics unchanged): contract fields are never null and never
+  downgrade the status; `result.json` leads with `headline`/`status_reason` and the contract fields and carries the
+  `integrity` and `boundary` blocks; a translate mode that does not fit the manuscript language falls back to `polish`;
+  a chunk edit file without `status` counts as reviewed and `--reviewed-all` declares a complete review; `ap_init.py`
+  pre-fills the text field with the original text so an interrupted run still returns a deliverable; SKILL.md is shorter
+  and states the `$SKILL_DIR` / `/skills/weekly-skill` path rule explicitly.

@@ -1,49 +1,106 @@
 {
  "case_id": "gbk",
  "status": "success",
- "status_reason": "all segments reviewed, no unresolved fail",
+ "headline": "0 of 2 in-scope segments polished (0 sentences changed); 14/14 meaning classes preserved, 0 unresolved fail(s), 0 accepted override(s); status success",
+ "status_reason": "complete: all 2 in-scope segments reviewed, no unresolved fail, 1 contract field(s) filled, 14/14 meaning classes preserved",
  "润色全文": "本文研究了氧空位对电导率的影响。结果表明，电导率提高了约25%。",
- "mode": "polish",
- "genre": "journal",
- "sources": [
-  {
-   "name": "稿件.txt",
-   "role": "manuscript",
-   "sha256": "88de9c67b4775513dce04b8aa8d3a64aec6d4c715e8b2373c316b1c0805b90b6",
-   "fmt": "txt",
-   "read_info": {
-    "encoding": "gb18030",
-    "repairs": [],
-    "replacement_chars": 0,
-    "mojibake_left": 0
+ "integrity": {
+  "verdict": "preserved",
+  "classes_checked": 14,
+  "classes_unchanged": 14,
+  "classes": {
+   "numbers_and_units": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "citation_markers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "figure_table_section_refs": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "math_latex_urls": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "hedge_strength": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "boosters": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "approximators": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "significance_wording": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "novelty_and_promotional_wording": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "negation": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "quantifiers": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "causal_vs_correlational": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "conditions": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
+   },
+   "direction_of_change": {
+    "verdict": "preserved",
+    "fails": 0,
+    "warns": 0,
+    "accepted": 0
    }
-  }
- ],
- "uncertainty": [],
- "needs_confirmation": [],
- "skill": {
-  "name": "academic-polish-ledger",
-  "version": "0.1.0"
+  },
+  "segments_checked": 0,
+  "segments_changed": 0,
+  "unresolved_fails": 0,
+  "accepted_overrides": 0,
+  "document_flags": {},
+  "method": "ap_check.py compares each original/revised sentence pair on numbers and units, citation markers, Fig./Table/Eq./Section references, math/LaTeX/URL, hedge strength, boosters, approximators, significance wording, novelty and promotional wording, negation, quantifiers, causal vs correlational wording, conditions and direction words; one verdict per class is aggregated here, details per sentence are in check_report.json and fact_map.json."
  },
- "polished_files": {
-  "d1": [
-   "polished.txt",
-   "polished.md"
-  ]
- },
- "artifacts": [
-  "change_log.csv",
-  "change_log.json",
-  "change_log.md",
-  "check_report.json",
-  "diff.html",
-  "diff.md",
-  "fact_map.json",
-  "polished.md",
-  "polished.txt",
-  "result.json",
-  "termbase.csv"
- ],
  "change_summary": {
   "edited_units": 0,
   "segments_in_scope": 2,
@@ -61,12 +118,70 @@
   "change_types": {},
   "by_code": {}
  },
+ "mode": "polish",
+ "genre": "journal",
+ "artifacts": [
+  "change_log.csv",
+  "change_log.json",
+  "change_log.md",
+  "check_report.json",
+  "diff.html",
+  "diff.md",
+  "fact_map.json",
+  "polished.md",
+  "polished.txt",
+  "result.json",
+  "termbase.csv"
+ ],
+ "polished_files": {
+  "d1": [
+   "polished.txt",
+   "polished.md"
+  ]
+ },
+ "sources": [
+  {
+   "name": "稿件.txt",
+   "role": "manuscript",
+   "sha256": "88de9c67b4775513dce04b8aa8d3a64aec6d4c715e8b2373c316b1c0805b90b6",
+   "fmt": "txt",
+   "read_info": {
+    "encoding": "gb18030",
+    "repairs": [],
+    "replacement_chars": 0,
+    "mojibake_left": 0
+   }
+  }
+ ],
+ "needs_confirmation": [],
+ "uncertainty": [],
  "termbase_conflicts": [],
+ "boundary": {
+  "diff": "diff.md",
+  "diff_preview": "diff.html",
+  "edited_units": 0,
+  "not_reviewed": [],
+  "out_of_scope": [],
+  "unresolved_fails": [],
+  "accepted_overrides": 0,
+  "needs_confirmation": [],
+  "uncertainty": [],
+  "termbase_conflicts": [],
+  "version": "0.2.0",
+  "mode": "polish",
+  "genre": "journal"
+ },
  "fact_source_map": "fact_map.json",
+ "change_log": [],
+ "skill": {
+  "name": "academic-polish-ledger",
+  "version": "0.2.0"
+ },
  "run": {
-  "built_at": "2026-11-23T05:02:20.423142+00:00",
+  "built_at": "2026-11-30T11:00:54.106591+00:00",
   "edit_files": [
    "chunk_01.json"
-  ]
+  ],
+  "reviewed_all_declared": false
  }
 }
